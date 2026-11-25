@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Modelo de site para imobiliárias — Fase 1 (site público)
 
-## Getting Started
+Site público de imobiliária: home, busca com filtros na URL, página do imóvel com galeria e mapa
+aproximado, lançamentos, páginas institucionais e SEO (sitemap/robots). Cada imobiliária recebe
+sua própria instalação; nome, cores, contatos e textos vêm da tabela `agencies` — nada fica fixo
+no código.
 
-First, run the development server:
+Stack: Next.js 16 (App Router, Cache Components) · Supabase (Postgres + RLS, Storage) ·
+Tailwind CSS 4 · Vitest · Playwright · Leaflet/OpenStreetMap.
+
+Documentos: [spec](docs/superpowers/specs/2026-11-25-imobiliaria-design.md) ·
+[plano da fase 1](docs/superpowers/plans/2026-11-25-fase1-site-publico.md) ·
+[identidade visual](docs/superpowers/specs/2026-11-25-identidade-visual.md)
+
+## Pré-requisitos
+
+- Node.js 26 LTS
+- Docker Desktop rodando (para o Supabase local)
+
+## Rodar localmente
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start          # sobe o Supabase local (1ª vez baixa as imagens)
+cp .env.example .env.local  # preencha com os valores impressos pelo comando acima
+npm run db:reset            # aplica as migrations do zero (ou: npm run db:push para só as novas)
+npm run seed                # cria a imobiliária "demo" com ~200 imóveis de demonstração
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Variáveis de ambiente (`.env.local`)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variável | Para que serve |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | URL do Supabase (local: `http://127.0.0.1:54321`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | chave pública (anon). A RLS só deixa ler o que está publicado |
+| `SUPABASE_SERVICE_ROLE_KEY` | chave de serviço — **só servidor e scripts**, nunca com prefixo `NEXT_PUBLIC_` |
+| `NEXT_PUBLIC_SITE_URL` | URL pública do site (sitemap, metatags, link no WhatsApp) |
+| `AGENCY_SLUG` | qual linha de `agencies` esta instalação usa |
+| `REVALIDATE_SECRET` | segredo da rota que limpa o cache (veja abaixo) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Editar dados e cache
 
-## Learn More
+Na fase 1 o catálogo é editado pelo Supabase Studio (local: http://127.0.0.1:54323). As páginas
+ficam em cache por até ~1 minuto. Para ver a mudança na hora:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+curl -X POST "$NEXT_PUBLIC_SITE_URL/api/revalidate" -H "x-revalidate-secret: $REVALIDATE_SECRET"
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Fotos: suba no bucket `property-photos` e crie a linha em `property_photos` (`storage_path`,
+`position`). Só imóveis com `published = true` aparecem no site.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Testes
 
-## Deploy on Vercel
+```bash
+npm test            # unitários (Vitest + Testing Library)
+npm run test:int    # integração com o Supabase local (RLS, seed, camada de dados, sitemap)
+npm run test:e2e    # ponta a ponta (Playwright; faz build e sobe o site na porta 3100)
+npm run lint
+npm run typecheck   # tipa tudo, inclusive testes e scripts
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Os testes de integração e E2E usam o Supabase local com o seed (`npm run seed`).
+No Windows, `npm test` passa por `scripts/vitest.mjs`, que corrige a letra da unidade do diretório
+(com `c:\` minúsculo o Vitest falha com "failed to find the current suite").
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Publicar uma nova instalação (Vercel + Supabase)
+
+1. **Supabase:** crie um projeto em supabase.com. Em *Project Settings → API*, copie a URL, a
+   chave `anon` e a `service_role`.
+2. **Banco:** neste repositório, rode `npx supabase link --project-ref <ref-do-projeto>` e depois
+   `npx supabase db push` (aplica as migrations de `supabase/migrations`).
+3. **Imobiliária:** no Studio do projeto, insira a linha em `agencies` com `slug`, `name`,
+   cores (`primary_color`, `secondary_color` em hex), contatos, `logo_url` e, se quiser, os
+   textos `about_text`, `privacy_text`, `terms_text` (`{nome}` vira o nome da imobiliária).
+   Para uma demonstração, rode `npm run seed` com o `.env.local` apontando para o projeto.
+4. **Vercel:** importe o repositório, defina *Root Directory* = `Imobiliaria` e cadastre as
+   variáveis da tabela acima (`AGENCY_SLUG` = slug do passo 3, `NEXT_PUBLIC_SITE_URL` = domínio
+   final, `REVALIDATE_SECRET` = um valor aleatório longo). Faça o deploy.
+5. **Domínio:** em *Vercel → Domains*, adicione o domínio da imobiliária e atualize
+   `NEXT_PUBLIC_SITE_URL`.
+
+> Os textos padrão de privacidade (LGPD) e termos são um modelo neutro. Peça para o jurídico da
+> imobiliária revisar e, se necessário, grave a versão final em `agencies`.
+
+## Limitações conhecidas da fase 1
+
+- Não há painel admin nem login (fase 2): o catálogo é mantido pelo Studio/seed.
+- A página do imóvel mostra os contatos da imobiliária (corretores entram na fase 2).
+- "Agendar visita" está desligado (`src/lib/features.ts`) até a fase 3.
