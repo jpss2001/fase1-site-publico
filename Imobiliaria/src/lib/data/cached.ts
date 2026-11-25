@@ -7,7 +7,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getAgency } from "@/lib/data/agency";
 import { getPropertyBySlug, listCities, listFeatured, searchProperties } from "@/lib/data/properties";
 import type { PropertyFilters } from "@/lib/search/filters";
-import { listDevelopments } from "@/lib/data/developments";
+import { getDevelopmentBySlug, listDevelopments } from "@/lib/data/developments";
 
 export const CATALOG_TAG = "catalog";
 export const AGENCY_TAG = "agency";
@@ -54,4 +54,11 @@ export async function listDevelopmentsCached() {
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   return listDevelopments();
+}
+
+export async function getDevelopmentBySlugCached(slug: string) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return getDevelopmentBySlug(slug);
 }
