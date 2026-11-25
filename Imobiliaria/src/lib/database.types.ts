@@ -112,7 +112,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "property_locations": {
+                  Row: {
+                    "agency_id": string,"city": string,"neighborhood": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "properties_agency_id_fkey"
+      columns: ["agency_id"]
+isOneToOne: false
+      referencedRelation: "agencies"
+      referencedColumns: ["id"]
+    }
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never

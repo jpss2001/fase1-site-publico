@@ -1,0 +1,192 @@
+import { createServerClient } from "@/lib/supabase/server";
+import { getAgency } from "@/lib/data/agency";
+import { coverUrl, photoUrl, sortPhotos } from "@/lib/data/photos";
+import { PAGE_SIZE, type PropertyFilters } from "@/lib/search/filters";
+import type { Database } from "@/lib/database.types";
+import type { PropertyStatus, PropertyType } from "@/lib/types";
+
+type PropertyRow = Database["public"]["Tables"]["properties"]["Row"];
+
+export type PropertyCard = {
+  slug: string;
+  title: string;
+  type: PropertyType;
+  status: PropertyStatus;
+  price: number;
+  city: string;
+  neighborhood: string;
+  bedrooms: number;
+  bathrooms: number;
+  parking_spots: number;
+  area_m2: number | null;
+  coverUrl: string | null;
+};
+
+export type PropertyDetail = Omit<PropertyRow, "price" | "area_m2"> & {
+  price: number;
+  area_m2: number | null;
+  photos: { url: string; alt: string }[];
+  development: { slug: string; name: string } | null;
+};
+
+export type SearchResult = {
+  items: PropertyCard[];
+  total: number;
+  pagina: number;
+  totalPaginas: number;
+};
+
+export const CARD_SELECT =
+  "slug, title, type, status, price, city, neighborhood, bedrooms, bathrooms, parking_spots, area_m2, property_photos(storage_path, position)";
+
+export type CardRow = Pick<
+  PropertyRow,
+  | "slug" | "title" | "type" | "status" | "price" | "city" | "neighborhood"
+  | "bedrooms" | "bathrooms" | "parking_spots" | "area_m2"
+> & { property_photos: { storage_path: string; position: number }[] };
+
+export function toCard(row: CardRow): PropertyCard {
+  return {
+    slug: row.slug,
+    title: row.title,
+    type: row.type,
+    status: row.status,
+    price: Number(row.price),
+    city: row.city,
+    neighborhood: row.neighborhood,
+    bedrooms: row.bedrooms,
+    bathrooms: row.bathrooms,
+    parking_spots: row.parking_spots,
+    area_m2: row.area_m2 === null ? null : Number(row.area_m2),
+    coverUrl: coverUrl(row.property_photos),
+  };
+}
+
+const ORDER: Record<
+  PropertyFilters["ordem"],
+  { column: "created_at" | "price" | "area_m2"; ascending: boolean }
+> = {
+  recentes: { column: "created_at", ascending: false },
+  preco_asc: { column: "price", ascending: true },
+  preco_desc: { column: "price", ascending: false },
+  area_desc: { column: "area_m2", ascending: false },
+};
+
+// Interface mínima do query builder usada para aplicar os mesmos filtros na busca e na contagem.
+interface Filterable<Q> {
+  eq(column: string, value: unknown): Q;
+  gte(column: string, value: unknown): Q;
+  lte(column: string, value: unknown): Q;
+}
+
+function applyFilters<Q extends Filterable<Q>>(q: Q, agencyId: string, f: PropertyFilters): Q {
+  q = q.eq("agency_id", agencyId).eq("published", true);
+  if (f.cidade) q = q.eq("city", f.cidade);
+  if (f.bairro) q = q.eq("neighborhood", f.bairro);
+  if (f.tipo) q = q.eq("type", f.tipo);
+  if (f.status) q = q.eq("status", f.status);
+  if (f.precoMin !== undefined) q = q.gte("price", f.precoMin);
+  if (f.precoMax !== undefined) q = q.lte("price", f.precoMax);
+  if (f.quartos !== undefined) q = q.gte("bedrooms", f.quartos);
+  if (f.banheiros !== undefined) q = q.gte("bathrooms", f.banheiros);
+  if (f.vagas !== undefined) q = q.gte("parking_spots", f.vagas);
+  if (f.areaMin !== undefined) q = q.gte("area_m2", f.areaMin);
+  if (f.areaMax !== undefined) q = q.lte("area_m2", f.areaMax);
+  return q;
+}
+
+/** Busca paginada de imóveis publicados da agência desta instalação. */
+export async function searchProperties(f: PropertyFilters): Promise<SearchResult> {
+  const agency = await getAgency();
+  const supabase = createServerClient();
+  const order = ORDER[f.ordem];
+  const from = (f.pagina - 1) * PAGE_SIZE;
+
+  const { data, count, error } = await applyFilters(
+    supabase.from("properties").select(CARD_SELECT, { count: "exact" }),
+    agency.id,
+    f,
+  )
+    .order(order.column, { ascending: order.ascending, nullsFirst: false })
+    .order("id", { ascending: true })
+    .range(from, from + PAGE_SIZE - 1);
+
+  let total = count ?? 0;
+  let items: PropertyCard[] = [];
+  if (error) {
+    // PGRST103: página além da última. Para o visitante não é erro: lista vazia + total.
+    if (error.code !== "PGRST103") throw error;
+    const c = await applyFilters(
+      supabase.from("properties").select("id", { count: "exact", head: true }),
+      agency.id,
+      f,
+    );
+    if (c.error) throw c.error;
+    total = c.count ?? 0;
+  } else {
+    items = (data as unknown as CardRow[]).map(toCard);
+  }
+
+  return { items, total, pagina: f.pagina, totalPaginas: Math.ceil(total / PAGE_SIZE) };
+}
+
+/** Detalhe de um imóvel publicado; `null` se não existe ou não está publicado. */
+export async function getPropertyBySlug(slug: string): Promise<PropertyDetail | null> {
+  const agency = await getAgency();
+  const { data, error } = await createServerClient()
+    .from("properties")
+    .select("*, property_photos(storage_path, position, alt), developments(slug, name)")
+    .eq("agency_id", agency.id)
+    .eq("published", true)
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const { property_photos, developments, ...row } = data;
+  return {
+    ...row,
+    price: Number(row.price),
+    area_m2: row.area_m2 === null ? null : Number(row.area_m2),
+    photos: sortPhotos(property_photos).map((p, i) => ({
+      url: photoUrl(p.storage_path),
+      alt: p.alt ?? `${row.title} – foto ${i + 1}`,
+    })),
+    development: developments ? { slug: developments.slug, name: developments.name } : null,
+  };
+}
+
+export async function listFeatured(limit = 8): Promise<PropertyCard[]> {
+  const agency = await getAgency();
+  const { data, error } = await createServerClient()
+    .from("properties")
+    .select(CARD_SELECT)
+    .eq("agency_id", agency.id)
+    .eq("published", true)
+    .eq("featured", true)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  return (data as unknown as CardRow[]).map(toCard);
+}
+
+/** Cidades com imóveis publicados e seus bairros, em ordem alfabética. */
+export async function listCities(): Promise<{ city: string; neighborhoods: string[] }[]> {
+  const agency = await getAgency();
+  const { data, error } = await createServerClient()
+    .from("property_locations")
+    .select("city, neighborhood")
+    .eq("agency_id", agency.id);
+  if (error) throw error;
+
+  const byCity = new Map<string, Set<string>>();
+  for (const { city, neighborhood } of data ?? []) {
+    if (!city || !neighborhood) continue;
+    if (!byCity.has(city)) byCity.set(city, new Set());
+    byCity.get(city)!.add(neighborhood);
+  }
+  const collator = new Intl.Collator("pt-BR");
+  return [...byCity.entries()]
+    .sort(([a], [b]) => collator.compare(a, b))
+    .map(([city, set]) => ({ city, neighborhoods: [...set].sort(collator.compare) }));
+}
