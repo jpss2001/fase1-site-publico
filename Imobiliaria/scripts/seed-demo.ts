@@ -79,15 +79,37 @@ const TYPE_LABEL: Record<PropertyType, string> = {
   cobertura: "Cobertura",
 };
 
+// Fotos reais com licença livre (Wikimedia Commons), uma lista por tipo de imóvel.
+// Autor, licença e origem de cada arquivo: scripts/demo-photos/creditos.json.
 const PHOTO_SETS: Record<PropertyType, string[]> = {
-  apartamento: ["predio-1.jpg", "sala-1.jpg", "cozinha-1.jpg"],
-  cobertura: ["predio-2.jpg", "sala-2.jpg", "cozinha-2.jpg"],
-  casa: ["casa-1.jpg", "sala-2.jpg", "cozinha-1.jpg"],
-  terreno: ["casa-2.jpg"],
-  sala_comercial: ["comercial-1.jpg", "predio-2.jpg"],
-  loja: ["comercial-2.jpg", "comercial-1.jpg"],
-  galpao: ["comercial-2.jpg"],
+  apartamento: ["predio-1.jpg", "sala-1.jpg", "cozinha-1.jpg", "banheiro-1.jpg"],
+  cobertura: ["cobertura-1.jpg", "sala-1.jpg", "cozinha-2.jpg"],
+  casa: ["casa-1.jpg", "casa-2.jpg", "cozinha-2.jpg", "banheiro-1.jpg"],
+  terreno: ["terreno-1.jpg"],
+  sala_comercial: ["comercial-1.jpg", "comercial-2.jpg"],
+  loja: ["comercial-1.jpg", "comercial-2.jpg"],
+  galpao: ["galpao-1.jpg"],
 };
+
+// Variações da capa para a vitrine não repetir a mesma foto em todos os cards do tipo.
+const COVER_VARIANTS: Partial<Record<PropertyType, string[]>> = {
+  apartamento: ["predio-1.jpg", "predio-2.jpg", "predio-3.jpg"],
+  casa: ["casa-1.jpg", "casa-2.jpg", "casa-3.jpg"],
+};
+
+function photosFor(type: PropertyType, i: number): string[] {
+  const set = PHOTO_SETS[type];
+  const covers = COVER_VARIANTS[type];
+  if (!covers) return set;
+  const cover = covers[i % covers.length];
+  return [cover, ...set.filter((f) => f !== cover && !covers.includes(f))];
+}
+
+type Credit = { autor: string; licenca: string; licencaUrl: string; origem: string };
+const CREDITS: Record<string, Credit> = JSON.parse(
+  readFileSync(path.join(import.meta.dirname, "demo-photos", "creditos.json"), "utf8"),
+);
+const creditText = (c: Credit) => `${c.autor}, ${c.licenca}, via Wikimedia Commons`;
 
 const slugify = (s: string) =>
   s
@@ -153,7 +175,7 @@ async function main() {
 
   // 2. Fotos no bucket
   const photoDir = path.join(import.meta.dirname, "demo-photos");
-  for (const file of readdirSync(photoDir).filter((f) => f.endsWith(".jpg"))) {
+  for (const file of readdirSync(photoDir).filter((f) => f.endsWith(".jpg") && !f.startsWith("topo-"))) {
     const up = await db.storage
       .from("property-photos")
       .upload(`demo/${file}`, readFileSync(path.join(photoDir, file)), {
@@ -162,6 +184,26 @@ async function main() {
       });
     if (up.error) throw up.error;
   }
+
+  // 2b. Foto do topo da home (própria da agência): skyline de Campinas, com crédito.
+  const HERO_FILE = "topo-campinas.jpg";
+  const heroUp = await db.storage
+    .from("property-photos")
+    .upload(`agency/${HERO_FILE}`, readFileSync(path.join(photoDir, HERO_FILE)), {
+      contentType: "image/jpeg",
+      upsert: true,
+    });
+  if (heroUp.error) throw heroUp.error;
+  const heroCredit = CREDITS[HERO_FILE];
+  const heroUpd = await db
+    .from("agencies")
+    .update({
+      hero_image_url: db.storage.from("property-photos").getPublicUrl(`agency/${HERO_FILE}`).data.publicUrl,
+      hero_image_credit: creditText(heroCredit),
+      hero_image_credit_url: heroCredit.origem,
+    })
+    .eq("id", agencyId);
+  if (heroUpd.error) throw heroUpd.error;
 
   // 3. Empreendimentos
   const devRows = [
@@ -228,7 +270,7 @@ async function main() {
       created_at: new Date(BASE_DATE - i * 3_600_000 * 7).toISOString(),
     });
     // ~1 em 12 sem fotos
-    photosBySlug.set(slug, i % 12 === 5 ? [] : PHOTO_SETS[type]);
+    photosBySlug.set(slug, i % 12 === 5 ? [] : photosFor(type, i));
   }
 
   for (const dev of devs.data) {
@@ -264,7 +306,12 @@ async function main() {
         published: u !== 5, // uma unidade não publicada por empreendimento
         created_at: new Date(BASE_DATE - u * 3_600_000).toISOString(),
       });
-      photosBySlug.set(slug, comercial ? ["comercial-1.jpg", "predio-2.jpg"] : ["predio-1.jpg", "sala-1.jpg"]);
+      photosBySlug.set(
+        slug,
+        comercial
+          ? ["comercial-1.jpg", "comercial-2.jpg"]
+          : [dev.slug === "jardim-das-aguas" ? "predio-3.jpg" : "predio-2.jpg", "sala-1.jpg", "cozinha-1.jpg"],
+      );
     }
   }
 
@@ -284,6 +331,8 @@ async function main() {
       storage_path: `demo/${file}`,
       position,
       alt: `${p.title} – foto ${position + 1}`,
+      credit: CREDITS[file] ? creditText(CREDITS[file]) : null,
+      credit_url: CREDITS[file]?.origem ?? null,
     })),
   );
   for (let i = 0; i < photoRows.length; i += 500) {

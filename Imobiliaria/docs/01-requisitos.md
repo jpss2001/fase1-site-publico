@@ -43,7 +43,7 @@ coberto por teste automatizado.
 
 | ID | Requisito | Prior. | Status | Onde é testado |
 |---|---|---|---|---|
-| **RF-01** | A **home** mostra imóveis em destaque (até 8), lançamentos e um bloco de contato. Seções sem dados não aparecem. | M | ✅ | `e2e/home.spec.ts` |
+| **RF-01** | A **home** abre com foto grande, título com as cidades atendidas e o total de imóveis publicados; depois mostra imóveis em destaque (até 8), "Onde atuamos" (link por cidade), lançamentos e uma faixa de contato. Seções sem dados não aparecem. | M | ✅ | `e2e/home.spec.ts` |
 | **RF-02** | A home tem **busca rápida** (cidade, bairro dependente da cidade, tipo, preço máximo) que leva à busca já filtrada. | M | ✅ | `e2e/home.spec.ts` |
 | **RF-03** | A **busca** (`/imoveis`) filtra por cidade, bairro, tipo, situação (pronto/na planta/em construção), faixa de preço, quartos, banheiros, vagas (mínimos) e faixa de área. | M | ✅ | `src/test/data.int.test.ts`, `e2e/busca.spec.ts` |
 | **RF-04** | Os filtros ficam **na URL** com nomes fixos (`cidade`, `bairro`, `tipo`, `status`, `precoMin`, `precoMax`, `quartos`, `banheiros`, `vagas`, `areaMin`, `areaMax`, `ordem`, `pagina`), de modo que o link possa ser compartilhado e recarregado com o mesmo resultado. | M | ✅ | `src/lib/search/filters.test.ts`, `e2e/busca.spec.ts` |
@@ -61,6 +61,9 @@ coberto por teste automatizado.
 | **RF-16** | **SEO**: título e descrição por página, Open Graph no imóvel, URLs amigáveis, `sitemap.xml` só com publicados e `robots.txt`. | M | ✅ | `sitemap.int.test.ts`, `institucional.spec.ts`, `busca.spec.ts` |
 | **RF-17** | **Dados de demonstração**: um comando cria uma imobiliária fictícia com ~200 imóveis em 3 cidades, 3 lançamentos, destaques, itens não publicados e sem foto. Rodar de novo não duplica. | S | ✅ | `src/test/seed.int.test.ts` |
 | **RF-18** | **Atualização sob demanda**: após editar dados no banco, uma chamada protegida (`POST /api/revalidate`) faz o site mostrar a mudança na hora. | S | ✅ | usado por todos os E2E que alteram dados |
+| **RF-20** | **Foto do topo própria**: cada imobiliária pode configurar a foto de abertura da home (`agencies.hero_image_url`, com crédito opcional). Sem ela, usa a capa de um imóvel em destaque. | M | ✅ | `seed.int.test.ts`, `data.int.test.ts`, `e2e/tema.spec.ts` |
+| **RF-21** | **Modo escuro**: o site abre no modo do sistema do visitante; um botão sol/lua no cabeçalho troca o modo e a escolha fica lembrada no navegador. Cores da marca continuam legíveis nos dois modos. | M | ✅ | `theme.test.ts`, `e2e/tema.spec.ts` |
+| **RF-19** | **Crédito de fotos de terceiros**: foto com autor/licença gravados mostra "Foto: autor, licença" (com link para a origem) sob a galeria e no topo da home; a página `/creditos` lista todos, com link no rodapé só quando existe alguma foto com crédito. | M | ✅ | `data.int.test.ts`, `seed.int.test.ts`, `e2e/creditos.spec.ts` |
 
 ## 5. Requisitos não funcionais
 

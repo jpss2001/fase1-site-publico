@@ -5,6 +5,7 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import { parseFilters } from "@/lib/search/filters";
 import { listCities, listFeatured, getPropertyBySlug, searchProperties } from "@/lib/data/properties";
+import { listPhotoCredits } from "@/lib/data/photos";
 import { getAgency } from "@/lib/data/agency";
 import { getDevelopmentBySlug, listDevelopments } from "@/lib/data/developments";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -105,6 +106,33 @@ describe("searchProperties", () => {
   });
 });
 
+describe("cards: crédito da capa", () => {
+  test("card com foto traz coverCredit; sem foto, null", async () => {
+    const r = await searchProperties(parseFilters({}));
+    for (const p of r.items) {
+      if (p.coverUrl) expect(p.coverCredit).toMatch(/\S/);
+      else expect(p.coverCredit).toBeNull();
+    }
+  });
+});
+
+describe("listPhotoCredits", () => {
+  test("lista créditos distintos das fotos publicadas, com link", async () => {
+    const credits = await listPhotoCredits();
+    expect(credits.length).toBeGreaterThan(0);
+    const keys = credits.map((c) => `${c.credit}|${c.url}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const c of credits) expect(c.url).toMatch(/^https:\/\//);
+  });
+
+  test("inclui o crédito da foto do topo da agência", async () => {
+    const agency = await getAgency();
+    const credits = await listPhotoCredits();
+    expect(agency.hero_image_credit).toBeTruthy();
+    expect(credits.map((c) => c.credit)).toContain(agency.hero_image_credit);
+  });
+});
+
 describe("getPropertyBySlug", () => {
   test("publicado retorna detalhe com fotos e empreendimento", async () => {
     const p = await getPropertyBySlug(publishedSlug);
@@ -112,6 +140,14 @@ describe("getPropertyBySlug", () => {
     expect(p!.photos.length).toBeGreaterThan(0);
     expect(p!.photos[0].url).toMatch(/property-photos/);
     expect(p!.development).toMatchObject({ slug: expect.any(String), name: expect.any(String) });
+  });
+
+  test("fotos trazem o crédito (autor/licença) e o link da origem", async () => {
+    const p = await getPropertyBySlug(publishedSlug);
+    expect(p!.photos[0]).toMatchObject({
+      credit: expect.stringMatching(/\S/),
+      creditUrl: expect.stringMatching(/^https:\/\//),
+    });
   });
 
   test("não publicado → null", async () => {

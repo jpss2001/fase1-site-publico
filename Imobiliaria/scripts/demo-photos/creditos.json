@@ -1,0 +1,98 @@
+{
+  "casa-1.jpg": {
+    "autor": "Sardaka",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Kingsford_contemporary_house_005.jpg"
+  },
+  "casa-2.jpg": {
+    "autor": "José Mónica",
+    "licenca": "CC BY 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by/4.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Casa_Lisboa_by_Malas_a_Montes_-_house_and_swimming_pool.jpg"
+  },
+  "casa-3.jpg": {
+    "autor": "Eduardo P",
+    "licenca": "CC BY-SA 3.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Condom%C3%ADnio_Caminho_do_Engenho.jpg"
+  },
+  "predio-1.jpg": {
+    "autor": "Mateusmatsuda",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Apartment_towers_Curitiba.jpg"
+  },
+  "predio-2.jpg": {
+    "autor": "Wilfredor",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Modern_white_apartment_block_in_Sao_Paulo.jpg"
+  },
+  "predio-3.jpg": {
+    "autor": "Wilfredor",
+    "licenca": "CC0",
+    "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origem": "https://commons.wikimedia.org/wiki/File:Curved_slab_of_an_apartment_complex_with_palm_trees,_S%C3%A3o_Paulo.jpg"
+  },
+  "cobertura-1.jpg": {
+    "autor": "Veeti Davidsson",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Penthouse_in_Ullanlinna,_Helsinki.jpg"
+  },
+  "sala-1.jpg": {
+    "autor": "Jarosław Ceborski jarson",
+    "licenca": "CC0",
+    "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origem": "https://commons.wikimedia.org/wiki/File:Living_room_(Unsplash).jpg"
+  },
+  "cozinha-1.jpg": {
+    "autor": "Shixart1985",
+    "licenca": "CC BY 2.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Modern_luxury_living_room_with_kitchen_interior.jpg"
+  },
+  "cozinha-2.jpg": {
+    "autor": "Shixart1985",
+    "licenca": "CC BY 2.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:White_modern_kitchen.jpg"
+  },
+  "banheiro-1.jpg": {
+    "autor": "Shixart1985",
+    "licenca": "CC BY 2.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Modern_bathroom_with_wooden_and_glass_parts.jpg"
+  },
+  "comercial-1.jpg": {
+    "autor": "Wilfredor",
+    "licenca": "CC0",
+    "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origem": "https://commons.wikimedia.org/wiki/File:Port_Corporate_Tower_Building,_Rio_de_Janeiro,_Brazil.jpg"
+  },
+  "comercial-2.jpg": {
+    "autor": "Maja Borzymowska",
+    "licenca": "CC BY-SA 4.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Displate_Warsaw_Office_Interior_2026.jpg"
+  },
+  "galpao-1.jpg": {
+    "autor": "Syced",
+    "licenca": "CC0",
+    "licencaUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "origem": "https://commons.wikimedia.org/wiki/File:Warehouse_in_Hokkaido.jpg"
+  },
+  "terreno-1.jpg": {
+    "autor": "Gelpgim22",
+    "licenca": "CC BY-SA 3.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Terreno_bald%C3%ADo.JPG"
+  },
+  "topo-campinas.jpg": {
+    "autor": "Elson Júnior",
+    "licenca": "CC BY 2.0",
+    "licencaUrl": "https://creativecommons.org/licenses/by/2.0",
+    "origem": "https://commons.wikimedia.org/wiki/File:Campinas_skyline.jpg"
+  }
+}

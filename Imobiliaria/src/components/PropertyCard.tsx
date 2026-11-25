@@ -6,7 +6,7 @@
 import Link from "next/link";
 import type { PropertyCard as Card } from "@/lib/data/properties";
 import { formatArea, formatBRL } from "@/lib/format";
-import { PROPERTY_STATUS_LABEL } from "@/lib/types";
+import { PROPERTY_STATUS_LABEL, PROPERTY_TYPE_LABEL } from "@/lib/types";
 import { AreaIcon, BathIcon, BedIcon, CarIcon } from "@/components/Icons";
 
 export const PLACEHOLDER_IMAGE = "/placeholder-imovel.svg";
@@ -24,36 +24,39 @@ export function PropertyCard({ property: p }: { property: Card }) {
   return (
     <article
       data-testid="property-card"
-      className="group relative flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-md"
+      className="lift group relative flex flex-col overflow-hidden rounded-card bg-surface ring-1 ring-line"
     >
-      <div className="relative aspect-[4/3] bg-page">
+      <div className="relative aspect-[4/3] overflow-hidden bg-page">
         {/* eslint-disable-next-line @next/next/no-img-element -- URLs do Storage variam por instalação */}
         <img
           src={p.coverUrl ?? PLACEHOLDER_IMAGE}
           alt={p.coverUrl ? `Foto de ${p.title}` : "Imóvel sem foto"}
           loading="lazy"
-          className="h-full w-full object-cover"
+          className="zoom-media h-full w-full object-cover"
         />
         {p.status !== "pronto" && (
-          <span className="absolute left-3 top-3 rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-brand-secondary-contrast">
+          <span className="absolute left-3 top-3 rounded-full bg-brand-secondary px-2.5 py-1 text-xs font-semibold text-brand-secondary-contrast shadow-sm">
             {PROPERTY_STATUS_LABEL[p.status]}
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <p data-testid="property-price" className="text-xl font-bold text-brand-text">
-          {formatBRL(p.price)}
+      <div className="flex flex-1 flex-col p-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+          {PROPERTY_TYPE_LABEL[p.type]}
         </p>
-        <h3 className="text-base font-semibold leading-snug">
+        <h3 className="mt-1.5 text-base font-semibold leading-snug">
           <Link href={`/imoveis/${p.slug}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand">
             {p.title}
           </Link>
         </h3>
-        <p className="text-sm text-ink-muted">
+        <p className="mt-0.5 text-sm text-ink-muted">
           {p.neighborhood}, {p.city}
         </p>
+        <p data-testid="property-price" className="mb-4 mt-3 text-xl font-bold tracking-tight text-brand-text">
+          {formatBRL(p.price)}
+        </p>
         {features.length > 0 && (
-          <ul className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-3 text-sm text-ink-muted">
+          <ul className="mt-auto flex flex-wrap gap-x-4 gap-y-1.5 border-t border-line pt-3.5 text-sm text-ink-muted">
             {features.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-1.5">
                 <Icon />

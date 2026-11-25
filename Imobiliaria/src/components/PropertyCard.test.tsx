@@ -20,6 +20,7 @@ const base: Card = {
   parking_spots: 1,
   area_m2: 68,
   coverUrl: "http://localhost/foto.jpg",
+  coverCredit: null,
 };
 
 const nbsp = (s: string | null) => (s ?? "").replace(/ | /g, " ");

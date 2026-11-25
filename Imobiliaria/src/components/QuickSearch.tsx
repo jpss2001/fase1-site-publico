@@ -16,7 +16,7 @@ const priceLabel = (n: number) =>
   n >= 1_000_000 ? `até R$ ${(n / 1_000_000).toLocaleString("pt-BR")} mi` : `até R$ ${n / 1000} mil`;
 
 const fieldClass =
-  "w-full rounded-control border border-line bg-surface px-3 py-2.5 text-ink disabled:bg-page disabled:text-ink-muted";
+  "min-h-11 w-full rounded-control border border-line bg-surface px-3 py-2.5 text-ink disabled:bg-page disabled:text-ink-muted";
 
 export function QuickSearch({ cities }: Props) {
   const router = useRouter();
@@ -38,7 +38,7 @@ export function QuickSearch({ cities }: Props) {
     <form
       onSubmit={submit}
       role="search"
-      className="grid gap-3 rounded-card bg-surface p-4 shadow-lg sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end"
+      className="grid gap-3 rounded-card bg-surface p-4 shadow-2xl shadow-black/30 sm:p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end"
     >
       <div className="grid gap-1 text-sm font-medium">
         <label htmlFor={`${id}-cidade`}>Cidade</label>
@@ -100,7 +100,7 @@ export function QuickSearch({ cities }: Props) {
       </div>
       <button
         type="submit"
-        className="rounded-control bg-brand px-6 py-2.5 font-semibold text-brand-contrast hover:opacity-90"
+        className="press min-h-11 rounded-control bg-brand px-7 py-2.5 font-semibold text-brand-contrast"
       >
         Buscar
       </button>

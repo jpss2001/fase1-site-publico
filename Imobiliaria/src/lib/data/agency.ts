@@ -21,6 +21,9 @@ export const DEFAULT_AGENCY: Agency = {
   about_text: null,
   privacy_text: null,
   terms_text: null,
+  hero_image_url: null,
+  hero_image_credit: null,
+  hero_image_credit_url: null,
   created_at: new Date(0).toISOString(),
 };
 

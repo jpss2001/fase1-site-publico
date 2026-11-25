@@ -41,10 +41,25 @@ Receitas para as mudanças mais comuns. Antes de mexer, leia a [arquitetura](03-
 4. Escreva o E2E.
 
 ### Mudar cores ou fonte padrão do modelo
-- Cores padrão: `DEFAULT_PRIMARY` / `DEFAULT_SECONDARY` em `src/lib/theme.ts` **e** os valores de `:root` em `src/app/globals.css` (mantenha iguais).
+- Cores padrão (hoje terracota `#b4532a` + oliva `#5f6b3a`): `DEFAULT_PRIMARY` / `DEFAULT_SECONDARY` em `src/lib/theme.ts` **e** os valores de `:root` em `src/app/globals.css`, incluindo as variantes `--brand-text-light/-dark`. Mantenha iguais; rode `npx tsx -e "import {brandCssVars} from './src/lib/theme.ts'; console.log(brandCssVars({primary_color:null,secondary_color:null}))"` para obter os valores.
+- Neutros dos dois modos: blocos `:root` (claro) e `:root.dark` (escuro) em `globals.css`. Se mudar o fundo, atualize também `LIGHT_PAGE_BACKGROUND` / `DARK_PAGE_BACKGROUND` em `theme.ts`.
 - Fonte: `src/app/layout.tsx` (`next/font/google`).
 - Registre a decisão em `docs/superpowers/specs/2026-11-25-identidade-visual.md`.
 - Para **uma** imobiliária, não mexa no código: altere `primary_color`/`secondary_color` em `agencies`. O contraste é ajustado automaticamente.
+
+### Modo escuro
+- Use sempre as classes de tema (`bg-page`, `bg-surface`, `text-ink`, `text-ink-muted`, `ring-line`, `text-brand-text`...). Elas mudam sozinhas no modo escuro.
+- Precisa de algo só no escuro? Use o prefixo `dark:` (ex.: `dark:opacity-80`).
+- Para testar: botão sol/lua no cabeçalho, ou o modo escuro do sistema (limpe a chave `tema` do localStorage para voltar a seguir o sistema).
+
+### Foto do topo da home
+Preencha em `agencies`: `hero_image_url` (URL pública, ex.: suba em `property-photos/agency/topo.jpg`) e, se a foto for de terceiros, `hero_image_credit` e `hero_image_credit_url`. Prefira fotos horizontais de 2000 px. O texto fica sobre a parte de baixo e da esquerda da foto, que é escurecida automaticamente. Sem foto configurada, a home usa a capa de um destaque.
+
+### Fotos e créditos
+- **Fotos próprias da imobiliária:** suba no bucket e crie a linha em `property_photos` com `credit` e `credit_url` **vazios**. Nada de crédito aparece.
+- **Foto de terceiros com licença livre** (ex.: Wikimedia Commons): preencha `credit` (ex.: `Fulano, CC BY-SA 4.0, via Wikimedia Commons`) e `credit_url` (página de origem). O crédito aparece sob a foto e na página `/creditos`, e o link "Créditos das fotos" aparece no rodapé.
+- **Fotos de demonstração:** ficam em `scripts/demo-photos/`, com autor, licença e origem em `creditos.json`. Para trocar uma, substitua o arquivo, atualize o `creditos.json` e rode `npm run seed`. Nunca use foto com logo ou nome de empresa legível.
+- **Foto do topo da home:** ver "Foto do topo da home" acima. Sem ela configurada, é a capa de um destaque (casa, depois apartamento, depois cobertura).
 
 ### Ligar o "Agendar visita" (fase 3)
 `src/lib/features.ts` → `visits: true`, depois de implementar o fluxo de agendamento.
@@ -65,3 +80,4 @@ Corpo opcional: `{"tags":["catalog"]}` (só imóveis) ou `{"tags":["agency"]}` (
 | Mudança no Studio não aparece | Cache (até ~1 min; sitemap ~1 h) | Chame `/api/revalidate` |
 | E2E reaproveitou um servidor antigo | `reuseExistingServer` está ligado fora de CI | Encerre o processo na porta 3100 antes |
 | Tipos do banco desatualizados | Schema mudou e os tipos não foram regenerados | `npm run db:types` |
+| PDF da documentação desatualizado | Os `.md` mudaram | `npm run docs:pdf` |

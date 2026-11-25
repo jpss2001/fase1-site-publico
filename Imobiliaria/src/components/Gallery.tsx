@@ -1,13 +1,15 @@
 /**
  * Galeria de fotos da página do imóvel (Client Component: troca a foto principal ao
- * clicar na miniatura). Sem fotos, mostra a imagem padrão.
+ * clicar na miniatura). Sem fotos, mostra a imagem padrão. Fotos de terceiros mostram o
+ * crédito (autor/licença) logo abaixo da foto principal.
  */
 "use client";
 
 import { useState } from "react";
 import { PLACEHOLDER_IMAGE } from "@/components/PropertyCard";
+import { PhotoCredit } from "@/components/PhotoCredit";
 
-type Photo = { url: string; alt: string };
+type Photo = { url: string; alt: string; credit?: string | null; creditUrl?: string | null };
 
 export function Gallery({ photos, title }: { photos: Photo[]; title: string }) {
   const [current, setCurrent] = useState(0);
@@ -24,6 +26,7 @@ export function Gallery({ photos, title }: { photos: Photo[]; title: string }) {
           className="h-full w-full object-cover"
         />
       </div>
+      <PhotoCredit credit={main?.credit} url={main?.creditUrl} className="-mt-1 text-ink-muted" />
       {photos.length > 1 && (
         <ul className="flex gap-2 overflow-x-auto pb-1">
           {photos.map((p, i) => (
@@ -33,8 +36,8 @@ export function Gallery({ photos, title }: { photos: Photo[]; title: string }) {
                 onClick={() => setCurrent(i)}
                 aria-label={`Foto ${i + 1} de ${photos.length}`}
                 aria-current={i === current}
-                className={`block h-16 w-24 overflow-hidden rounded-control border-2 ${
-                  i === current ? "border-brand" : "border-transparent opacity-80 hover:opacity-100"
+                className={`press block h-16 w-24 overflow-hidden rounded-control ring-2 ring-offset-2 ring-offset-page ${
+                  i === current ? "ring-brand" : "ring-transparent opacity-75 hover:opacity-100"
                 }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- miniatura */}

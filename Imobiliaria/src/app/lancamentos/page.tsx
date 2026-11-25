@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 export default async function LancamentosPage() {
   const developments = await listDevelopmentsCached();
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8">
-      <h1 className="text-2xl font-bold">Lançamentos</h1>
+    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
+      <h1 className="text-3xl font-bold sm:text-4xl">Lançamentos</h1>
       <p className="mt-2 max-w-2xl text-ink-muted">
         Empreendimentos na planta e em construção. Veja as unidades disponíveis e a previsão de entrega.
       </p>

@@ -8,6 +8,10 @@
 | [04 — Testes e histórico](04-testes-e-historico.md) | Resultados dos testes, erros encontrados durante a construção, correções feitas e decisões tomadas. |
 | [05 — Guia de manutenção](05-guia-de-manutencao.md) | Receitas para mudanças comuns e solução de problemas. |
 
+**Retomando o trabalho?** Leia [CONTEXTO-PROXIMA-SESSAO.md](CONTEXTO-PROXIMA-SESSAO.md).
+
+Versão em PDF: [documentacao-fase1.pdf](documentacao-fase1.pdf) (`npm run docs:pdf` para gerar de novo).
+
 Documentos de origem (escritos antes da construção):
 
 | Documento | Conteúdo |

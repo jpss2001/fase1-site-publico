@@ -20,7 +20,7 @@ export function NotFoundMessage({
       <p className="mt-2 text-ink-muted">{text}</p>
       <Link
         href={href}
-        className="mt-6 inline-block rounded-control bg-brand px-5 py-2.5 font-semibold text-brand-contrast"
+        className="press mt-6 inline-block rounded-control bg-brand px-5 py-2.5 font-semibold text-brand-contrast"
       >
         {linkLabel}
       </Link>

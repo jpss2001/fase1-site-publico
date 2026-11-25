@@ -5,22 +5,27 @@
  * Garante legibilidade para QUALQUER cor que a imobiliária escolher:
  * - `--brand-primary-contrast` / `--brand-secondary-contrast`: cor do texto SOBRE a cor
  *   da marca (botões, rodapé, selos) — branco ou quase preto, o que der mais contraste.
- * - `--brand-text` / `--brand-secondary-text`: a cor da marca usada COMO TEXTO sobre fundo
- *   claro (preços, links). Cores claras (ex.: amarelo) são escurecidas até atingir o
- *   contraste mínimo WCAG AA (4,5:1).
+ * - `--brand-text-light` / `--brand-secondary-text-light`: a cor da marca usada COMO TEXTO
+ *   sobre o fundo do modo claro (preços, links). Cores claras (ex.: amarelo) são escurecidas
+ *   até o contraste mínimo WCAG AA (4,5:1).
+ * - `--brand-text-dark` / `--brand-secondary-text-dark`: o mesmo para o modo escuro; cores
+ *   escuras são clareadas até 4,5:1 sobre o fundo escuro.
+ *   O CSS (globals.css) aponta `--brand-text` para uma ou outra conforme o modo. Por isso
+ *   `--brand-text` NÃO é emitida aqui: estilo inline no <html> venceria a regra do `.dark`.
  *
  * Decisões visuais: docs/superpowers/specs/2026-11-25-identidade-visual.md
  */
 import type { Agency } from "@/lib/types";
 
-/** Cores padrão do modelo (verde-floresta + roxo), usadas quando a agência não define as suas. */
-export const DEFAULT_PRIMARY = "#1f5f4a";
-export const DEFAULT_SECONDARY = "#5b3f8c";
+/** Cores padrão do modelo (terracota + oliva), usadas quando a agência não define as suas. */
+export const DEFAULT_PRIMARY = "#b4532a";
+export const DEFAULT_SECONDARY = "#5f6b3a";
 
 const LIGHT_TEXT = "#ffffff";
 const DARK_TEXT = "#111111";
-/** Fundo da página (`--page` em globals.css): referência para texto colorido. */
-const PAGE_BACKGROUND = "#f7f7f5";
+/** Fundo da página (`--page` em globals.css) em cada modo: referência para texto colorido. */
+export const LIGHT_PAGE_BACKGROUND = "#f6f1ea";
+export const DARK_PAGE_BACKGROUND = "#171310";
 /** Contraste mínimo WCAG AA para texto normal. */
 const MIN_CONTRAST = 4.5;
 
@@ -29,8 +34,10 @@ export type BrandCssVars = Record<
   | "--brand-secondary"
   | "--brand-primary-contrast"
   | "--brand-secondary-contrast"
-  | "--brand-text"
-  | "--brand-secondary-text",
+  | "--brand-text-light"
+  | "--brand-text-dark"
+  | "--brand-secondary-text-light"
+  | "--brand-secondary-text-dark",
   string
 >;
 
@@ -66,13 +73,27 @@ function textOn(background: string): string {
     : DARK_TEXT;
 }
 
-/** Escurece a cor em passos de 5% até ser legível sobre o fundo da página. */
+const toHex = (rgb: number[]) => `#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+const toRgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+/** Escurece a cor em passos de 5% até ser legível sobre o fundo do modo claro. */
 function readableOnLight(hex: string): string {
-  let [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  let rgb = toRgb(hex);
   let out = hex;
-  while (contrastRatio(out, PAGE_BACKGROUND) < MIN_CONTRAST) {
-    [r, g, b] = [r, g, b].map((c) => Math.floor(c * 0.95));
-    out = `#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+  while (contrastRatio(out, LIGHT_PAGE_BACKGROUND) < MIN_CONTRAST) {
+    rgb = rgb.map((c) => Math.floor(c * 0.95));
+    out = toHex(rgb);
+  }
+  return out;
+}
+
+/** Clareia a cor (mistura 8% de branco por passo) até ser legível sobre o fundo do modo escuro. */
+function readableOnDark(hex: string): string {
+  let rgb = toRgb(hex);
+  let out = hex;
+  while (contrastRatio(out, DARK_PAGE_BACKGROUND) < MIN_CONTRAST) {
+    rgb = rgb.map((c) => Math.min(255, Math.ceil(c + (255 - c) * 0.08)));
+    out = toHex(rgb);
   }
   return out;
 }
@@ -88,7 +109,9 @@ export function brandCssVars(
     "--brand-secondary": secondary,
     "--brand-primary-contrast": textOn(primary),
     "--brand-secondary-contrast": textOn(secondary),
-    "--brand-text": readableOnLight(primary),
-    "--brand-secondary-text": readableOnLight(secondary),
+    "--brand-text-light": readableOnLight(primary),
+    "--brand-text-dark": readableOnDark(primary),
+    "--brand-secondary-text-light": readableOnLight(secondary),
+    "--brand-secondary-text-dark": readableOnDark(secondary),
   };
 }

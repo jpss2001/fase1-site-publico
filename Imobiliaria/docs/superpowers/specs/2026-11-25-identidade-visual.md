@@ -43,3 +43,36 @@ Cores inválidas vindas do banco caem no padrão do modelo.
 **Tom do texto:** direto e profissional, tratamento "você", sem gírias nem superlativos.
 
 **Modo escuro:** não há; o site força o esquema claro (`color-scheme: light`).
+
+## Revisão de design (após a fase 1)
+
+Feita com os plugins **taste-skill** e **react-bits**. Respostas do usuário: polimento forte,
+manter verde + roxo, fotos reais com licença livre, animações sutis.
+
+- Cantos: cards 14 px, controles 10 px; selos em formato de pílula.
+- Títulos maiores e com espaçamento entre letras levemente negativo; seções com 80–96 px de respiro.
+- Topo da home com foto em tela quase cheia, escurecida em degradê para o texto ficar legível.
+- Faixa de contato na cor primária; rodapé escuro neutro (`#15201c`).
+- WhatsApp em verde escurecido `#15803d` (contraste 5:1 com branco).
+- Movimento só em micro-interações (hover, clique) e na entrada do topo; respeita "reduzir movimento".
+- Regras do taste-skill **não seguidas**, por decisão: o roxo foi mantido (escolha do usuário) e há
+  legenda de crédito sob fotos de terceiros (as licenças exigem).
+
+## Nova paleta, foto do topo e modo escuro
+
+Pedido do usuário: "mais personalidade". Respostas: **terracota + oliva**, **foto do topo própria
+configurável**, **modo escuro que segue o sistema, com botão**. Isso substitui o verde + roxo e o
+"só claro" das respostas originais.
+
+| Papel | Claro | Escuro |
+|---|---|---|
+| Primária (marca) | terracota `#b4532a` | igual; como texto: `#c06e4c` |
+| Secundária (selos) | oliva `#5f6b3a` | igual; como texto: `#788259` |
+| Fundo da página | areia `#f6f1ea` | café `#171310` |
+| Superfícies (cards) | `#fffcf7` | `#211b17` |
+| Texto / texto suave | `#2a211c` / `#6b5d52` | `#f3ece4` / `#b4a698` |
+| Linhas | `#e6ddd1` | `#3a302a` |
+| Rodapé | `#2a1f19` | `#0f0c0a` |
+
+Foto do topo da demonstração: skyline de Campinas ao entardecer (tons dourados que combinam com a
+terracota). Cada imobiliária configura a sua.

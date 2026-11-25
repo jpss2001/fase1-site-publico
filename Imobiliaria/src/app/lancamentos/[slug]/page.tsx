@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/lancamentos/[slug
 
 export default function DevelopmentPage({ params }: PageProps<"/lancamentos/[slug]">) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
       <Suspense fallback={<div aria-busy="true" className="h-96 animate-pulse rounded-card bg-line" />}>
         <DevelopmentDetails params={params} />
       </Suspense>
@@ -53,7 +53,7 @@ async function DevelopmentDetails({ params }: Pick<PageProps<"/lancamentos/[slug
         <span>{d.name}</span>
       </nav>
 
-      <section className="mt-4 grid gap-6 overflow-hidden rounded-card border border-line bg-surface lg:grid-cols-2">
+      <section className="mt-4 grid gap-6 overflow-hidden rounded-card bg-surface ring-1 ring-line lg:grid-cols-2">
         {/* eslint-disable-next-line @next/next/no-img-element -- URLs do Storage variam por instalação */}
         <img
           src={d.coverUrl ?? PLACEHOLDER_IMAGE}

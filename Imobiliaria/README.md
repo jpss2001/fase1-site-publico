@@ -1,7 +1,7 @@
 # Modelo de site para imobiliárias — Fase 1 (site público)
 
 Site público de imobiliária: home, busca com filtros na URL, página do imóvel com galeria e mapa
-aproximado, lançamentos, páginas institucionais e SEO (sitemap/robots). Cada imobiliária recebe
+aproximado, lançamentos, páginas institucionais, SEO (sitemap/robots) e modo claro/escuro. Cada imobiliária recebe
 sua própria instalação; nome, cores, contatos e textos vêm da tabela `agencies` — nada fica fixo
 no código.
 
@@ -23,7 +23,7 @@ npm install
 npx supabase start          # sobe o Supabase local (1ª vez baixa as imagens)
 cp .env.example .env.local  # preencha com os valores impressos pelo comando acima
 npm run db:reset            # aplica as migrations do zero (ou: npm run db:push para só as novas)
-npm run seed                # cria a imobiliária "demo" com ~200 imóveis de demonstração
+npm run seed                # cria a imobiliária "demo" com ~200 imóveis e fotos de demonstração
 npm run dev                 # http://localhost:3000
 ```
 
@@ -50,7 +50,11 @@ curl -X POST "$NEXT_PUBLIC_SITE_URL/api/revalidate" -H "x-revalidate-secret: $RE
 ```
 
 Fotos: suba no bucket `property-photos` e crie a linha em `property_photos` (`storage_path`,
-`position`). Só imóveis com `published = true` aparecem no site.
+`position`). Só imóveis com `published = true` aparecem no site. Fotos de terceiros levam
+`credit` e `credit_url` (aparecem como crédito no site); fotos próprias deixam os dois vazios.
+
+> As fotos de demonstração (`scripts/demo-photos/`) são do Wikimedia Commons, com licenças CC.
+> Servem só para demonstrar o modelo; cada imobiliária usa as próprias fotos.
 
 ## Testes
 
@@ -73,8 +77,10 @@ No Windows, `npm test` passa por `scripts/vitest.mjs`, que corrige a letra da un
 2. **Banco:** neste repositório, rode `npx supabase link --project-ref <ref-do-projeto>` e depois
    `npx supabase db push` (aplica as migrations de `supabase/migrations`).
 3. **Imobiliária:** no Studio do projeto, insira a linha em `agencies` com `slug`, `name`,
-   cores (`primary_color`, `secondary_color` em hex), contatos, `logo_url` e, se quiser, os
-   textos `about_text`, `privacy_text`, `terms_text` (`{nome}` vira o nome da imobiliária).
+   cores (`primary_color`, `secondary_color` em hex; sem elas, terracota + oliva), contatos,
+   `logo_url`, a foto do topo da home (`hero_image_url`; crédito em `hero_image_credit` se for de
+   terceiros) e, se quiser, os textos `about_text`, `privacy_text`, `terms_text` (`{nome}` vira o
+   nome da imobiliária).
    Para uma demonstração, rode `npm run seed` com o `.env.local` apontando para o projeto.
 4. **Vercel:** importe o repositório, defina *Root Directory* = `Imobiliaria` e cadastre as
    variáveis da tabela acima (`AGENCY_SLUG` = slug do passo 3, `NEXT_PUBLIC_SITE_URL` = domínio

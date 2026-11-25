@@ -1,30 +1,67 @@
 @import "tailwindcss";
 
+/* Modo escuro por classe no <html> (definida antes da pintura pelo script do layout). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /*
  * Identidade visual padrão do modelo: docs/superpowers/specs/2026-11-25-identidade-visual.md
  * As variáveis --brand-* são sobrescritas no <html> com as cores da agência (src/lib/theme.ts).
- * Só tema claro.
+ * Dois modos: claro (padrão) e escuro (classe `dark` no <html>). Os neutros (page, surface,
+ * ink...) trocam sozinhos; use as classes abaixo e NUNCA cores fixas (bg-white, text-black).
  *
  * Qual classe usar:
  *   bg-brand / text-brand-contrast             → fundo na cor da marca + texto legível sobre ele
- *   text-brand-text                            → cor da marca como TEXTO sobre fundo claro (preço, link)
+ *   text-brand-text                            → cor da marca como TEXTO sobre o fundo da página (preço, link);
+ *                                                legível nos dois modos (variante -light ou -dark)
  *   bg-brand-secondary / text-brand-secondary-contrast → selos
- *   text-brand-secondary-text                  → cor secundária como texto sobre fundo claro
+ *   text-brand-secondary-text                  → cor secundária como texto sobre o fundo da página
+ *   bg-whatsapp                                → botões de WhatsApp (verde escurecido: contraste 5:1 com branco)
+ *
+ * Movimento (revisão de design, docs/04 §4 "Revisão de design"): só micro-interações e a entrada do topo da
+ * home. Tudo para quando o sistema pede "reduzir movimento".
+ *   enter / enter-1 / enter-2 → entrada única ao carregar (sobe 12px e aparece)
+ *   lift                      → card que sobe 2px e ganha sombra no hover
+ *   zoom-media                → foto dentro de um .group cresce 3% no hover do grupo
+ *   press                     → botão "afunda" 2% ao clicar
+ *   link-draw                 → sublinhado que se desenha no hover
  */
 :root {
   color-scheme: light;
-  --brand-primary: #1f5f4a;
-  --brand-secondary: #5b3f8c;
+  /* Padrão terracota + oliva; theme.ts sobrescreve com as cores da agência. */
+  --brand-primary: #b4532a;
+  --brand-secondary: #5f6b3a;
   --brand-primary-contrast: #ffffff;
   --brand-secondary-contrast: #ffffff;
-  --brand-text: #1f5f4a;
-  --brand-secondary-text: #5b3f8c;
+  --brand-text-light: #ab4e27;
+  --brand-text-dark: #c06e4c;
+  --brand-secondary-text-light: #5f6b3a;
+  --brand-secondary-text-dark: #788259;
+  --brand-text: var(--brand-text-light);
+  --brand-secondary-text: var(--brand-secondary-text-light);
 
-  --page: #f7f7f5;
-  --surface: #ffffff;
-  --ink: #1c1c1c;
-  --ink-muted: #5f6368;
-  --line: #e3e3df;
+  /* Neutros quentes (areia), modo claro */
+  --page: #f6f1ea;
+  --surface: #fffcf7;
+  --ink: #2a211c;
+  --ink-muted: #6b5d52;
+  --line: #e6ddd1;
+  --night: #2a1f19;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Modo escuro: café quase preto, superfícies um tom acima, texto creme. */
+:root.dark {
+  color-scheme: dark;
+  --brand-text: var(--brand-text-dark);
+  --brand-secondary-text: var(--brand-secondary-text-dark);
+
+  --page: #171310;
+  --surface: #211b17;
+  --ink: #f3ece4;
+  --ink-muted: #b4a698;
+  --line: #3a302a;
+  --night: #0f0c0a;
 }
 
 @theme inline {
@@ -39,14 +76,99 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--line);
+  --color-night: var(--night);
+  --color-whatsapp: #15803d;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 8px;
-  --radius-control: 6px;
+  --radius-card: 14px;
+  --radius-control: 10px;
 }
 
 body {
   background: var(--page);
   color: var(--ink);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* ---------- Movimento ---------- */
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility enter {
+  animation: enter 700ms var(--ease-out) both;
+}
+@utility enter-1 {
+  animation: enter 700ms var(--ease-out) 120ms both;
+}
+@utility enter-2 {
+  animation: enter 700ms var(--ease-out) 240ms both;
+}
+
+@utility lift {
+  transition:
+    transform 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out);
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -14px rgb(21 32 28 / 0.28);
+  }
+}
+
+@utility zoom-media {
+  transition: transform 500ms var(--ease-out);
+  :where(.group):hover & {
+    transform: scale(1.03);
+  }
+}
+
+@utility press {
+  transition:
+    transform 120ms ease,
+    filter 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+  &:hover {
+    filter: brightness(0.93);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+@utility link-draw {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1.5px;
+  transition: background-size 260ms var(--ease-out);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
 }

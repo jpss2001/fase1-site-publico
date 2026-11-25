@@ -8,6 +8,7 @@ import { getAgency } from "@/lib/data/agency";
 import { getPropertyBySlug, listCities, listFeatured, searchProperties } from "@/lib/data/properties";
 import type { PropertyFilters } from "@/lib/search/filters";
 import { getDevelopmentBySlug, listDevelopments } from "@/lib/data/developments";
+import { listPhotoCredits } from "@/lib/data/photos";
 
 export const CATALOG_TAG = "catalog";
 export const AGENCY_TAG = "agency";
@@ -61,4 +62,12 @@ export async function getDevelopmentBySlugCached(slug: string) {
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   return getDevelopmentBySlug(slug);
+}
+
+/** Créditos: dependem das fotos (catálogo) e da foto do topo (agência). */
+export async function listPhotoCreditsCached() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG, AGENCY_TAG);
+  return listPhotoCredits();
 }

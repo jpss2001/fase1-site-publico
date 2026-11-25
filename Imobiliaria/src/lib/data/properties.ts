@@ -6,7 +6,7 @@
  */
 import { createServerClient } from "@/lib/supabase/server";
 import { getAgency } from "@/lib/data/agency";
-import { coverUrl, photoUrl, sortPhotos } from "@/lib/data/photos";
+import { coverPhoto, photoUrl, sortPhotos } from "@/lib/data/photos";
 import { PAGE_SIZE, type PropertyFilters } from "@/lib/search/filters";
 import type { Database } from "@/lib/database.types";
 import type { PropertyStatus, PropertyType } from "@/lib/types";
@@ -27,6 +27,8 @@ export type PropertyCard = {
   parking_spots: number;
   area_m2: number | null;
   coverUrl: string | null;
+  /** Crédito da foto de capa (fotos de terceiros); null para fotos próprias ou sem foto. */
+  coverCredit: string | null;
 };
 
 /**
@@ -36,7 +38,7 @@ export type PropertyCard = {
 export type PropertyDetail = Omit<PropertyRow, "price" | "area_m2"> & {
   price: number;
   area_m2: number | null;
-  photos: { url: string; alt: string }[];
+  photos: { url: string; alt: string; credit: string | null; creditUrl: string | null }[];
   development: { slug: string; name: string } | null;
 };
 
@@ -52,13 +54,13 @@ export type SearchResult = {
  * fotos de cada imóvel na mesma consulta (a RLS já esconde fotos de imóvel não publicado).
  */
 export const CARD_SELECT =
-  "slug, title, type, status, price, city, neighborhood, bedrooms, bathrooms, parking_spots, area_m2, property_photos(storage_path, position)";
+  "slug, title, type, status, price, city, neighborhood, bedrooms, bathrooms, parking_spots, area_m2, property_photos(storage_path, position, credit)";
 
 export type CardRow = Pick<
   PropertyRow,
   | "slug" | "title" | "type" | "status" | "price" | "city" | "neighborhood"
   | "bedrooms" | "bathrooms" | "parking_spots" | "area_m2"
-> & { property_photos: { storage_path: string; position: number }[] };
+> & { property_photos: { storage_path: string; position: number; credit: string | null }[] };
 
 /** Converte a linha do banco no formato do card (números e URL da capa). */
 export function toCard(row: CardRow): PropertyCard {
@@ -74,7 +76,7 @@ export function toCard(row: CardRow): PropertyCard {
     bathrooms: row.bathrooms,
     parking_spots: row.parking_spots,
     area_m2: row.area_m2 === null ? null : Number(row.area_m2),
-    coverUrl: coverUrl(row.property_photos),
+    ...coverPhoto(row.property_photos),
   };
 }
 
@@ -165,7 +167,7 @@ export async function getPropertyBySlug(slug: string): Promise<PropertyDetail | 
   const agency = await getAgency();
   const { data, error } = await createServerClient()
     .from("properties")
-    .select("*, property_photos(storage_path, position, alt), developments(slug, name)")
+    .select("*, property_photos(storage_path, position, alt, credit, credit_url), developments(slug, name)")
     .eq("agency_id", agency.id)
     .eq("published", true)
     .eq("slug", slug)
@@ -181,6 +183,8 @@ export async function getPropertyBySlug(slug: string): Promise<PropertyDetail | 
     photos: sortPhotos(property_photos).map((p, i) => ({
       url: photoUrl(p.storage_path),
       alt: p.alt ?? `${row.title} – foto ${i + 1}`,
+      credit: p.credit,
+      creditUrl: p.credit_url,
     })),
     development: developments ? { slug: developments.slug, name: developments.name } : null,
   };

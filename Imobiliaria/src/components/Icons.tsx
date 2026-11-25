@@ -1,5 +1,5 @@
 /**
- * Ícones SVG próprios (quartos, banheiro, vaga, área, WhatsApp). Decorativos:
+ * Ícones SVG próprios (quartos, banheiro, vaga, área, seta, WhatsApp). Decorativos:
  * aria-hidden, o texto ao lado é que informa.
  */
 import type { SVGProps } from "react";
@@ -44,6 +44,14 @@ export function AreaIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg {...base} {...props}>
       <path d="M4 4h16v16H4zM4 9h5V4M20 15h-5v5" />
+    </svg>
+  );
+}
+
+export function ArrowIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
 }

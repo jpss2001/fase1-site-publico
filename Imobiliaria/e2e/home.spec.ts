@@ -1,6 +1,7 @@
 /**
  * E2E da home: nome da agência, destaques, lançamentos, busca rápida,
- * botão de WhatsApp (some sem número) e logo (nome em texto quando não há logo).
+ * botão de WhatsApp (some sem número), logo (nome em texto quando não há logo),
+ * título com cidades/total e a seção "Onde atuamos".
  * Requisitos: RF-01, RF-02, RF-14, RF-15. Casos de uso: UC-01, UC-02.
  */
 import { expect, test } from "@playwright/test";
@@ -12,6 +13,18 @@ test.describe("home", () => {
     await expect(page.getByRole("banner").getByText("Imobiliária Demonstração")).toBeVisible();
     await expect(page.getByTestId("featured").getByTestId("property-card").first()).toBeVisible();
     await expect(page.getByTestId("developments").getByRole("link").first()).toBeVisible();
+  });
+
+  test("título do topo cita as cidades e o total de imóveis publicados", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Imóveis à venda em .*Campinas/);
+    await expect(page.getByText(/\d+ imóveis publicados/)).toBeVisible();
+  });
+
+  test("'Onde atuamos' leva à busca filtrada pela cidade", async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId("cities").getByRole("link", { name: /Sorocaba/ }).click();
+    await expect(page).toHaveURL(/\/imoveis\?cidade=Sorocaba$/);
   });
 
   test("busca rápida com cidade leva a /imoveis?cidade=...", async ({ page }) => {

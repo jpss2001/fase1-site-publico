@@ -1,5 +1,7 @@
 /**
- * Rodapé: nome da agência, canais de contato configurados e links institucionais.
+ * Rodapé (fundo escuro neutro, para não repetir a faixa da marca logo acima): nome da
+ * agência, canais de contato, links institucionais e — só quando o site usa fotos de
+ * terceiros com crédito — o link para /creditos.
  */
 import Link from "next/link";
 import type { Agency } from "@/lib/types";
@@ -12,27 +14,28 @@ const LINKS = [
   { href: "/termos", label: "Termos de uso" },
 ];
 
-export function SiteFooter({ agency }: { agency: Agency }) {
+export function SiteFooter({ agency, showPhotoCredits = false }: { agency: Agency; showPhotoCredits?: boolean }) {
+  const links = showPhotoCredits ? [...LINKS, { href: "/creditos", label: "Créditos das fotos" }] : LINKS;
   return (
-    <footer className="mt-16 bg-brand text-brand-contrast">
-      <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:grid-cols-2">
+    <footer className="bg-night text-white/85">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:grid-cols-[2fr_1fr] sm:px-6">
         <div>
-          <p className="text-lg font-bold">{agency.name}</p>
-          <ContactList agency={agency} className="mt-4 grid gap-3 text-sm" />
+          <p className="text-xl font-bold tracking-tight text-white">{agency.name}</p>
+          <ContactList agency={agency} className="mt-6 grid gap-4 text-sm sm:grid-cols-2" />
         </div>
         <nav aria-label="Institucional" className="sm:justify-self-end">
-          <ul className="grid gap-2 text-sm">
-            {LINKS.map((l) => (
+          <ul className="grid gap-1 text-sm">
+            {links.map((l) => (
               <li key={l.href}>
-                <Link href={l.href} className="hover:underline">
-                  {l.label}
+                <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-white">
+                  <span className="link-draw pb-0.5">{l.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
       </div>
-      <p className="border-t border-current/20 px-4 py-4 text-center text-xs opacity-80">
+      <p className="border-t border-white/10 px-4 py-5 text-center text-xs text-white/70">
         © {agency.name}. Todos os direitos reservados.
       </p>
     </footer>

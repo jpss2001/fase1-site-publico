@@ -37,8 +37,8 @@ Imobiliaria/
 ├─ public/placeholder-imovel.svg
 ├─ scripts/
 │   ├─ seed-demo.ts           ← dados de demonstração (npm run seed)
-│   ├─ generate-demo-photos.mjs ← gera as ilustrações JPG de demonstração
-│   ├─ demo-photos/           ← as 10 ilustrações
+│   ├─ demo-photos/           ← 16 fotos livres (Wikimedia Commons) + creditos.json
+│   ├─ docs-pdf.mjs           ← gera docs/documentacao-fase1.pdf (npm run docs:pdf)
 │   └─ vitest.mjs             ← executa o Vitest corrigindo a letra da unidade (Windows)
 ├─ supabase/
 │   ├─ config.jsonc           ← Supabase local
@@ -68,6 +68,7 @@ Imobiliaria/
 | `/lancamentos` | `app/lancamentos/page.tsx` | Estática com cache |
 | `/lancamentos/[slug]` | `app/lancamentos/[slug]/page.tsx` | Igual ao imóvel |
 | `/sobre`, `/privacidade`, `/termos`, `/contato` | `app/<rota>/page.tsx` | Estáticas com cache |
+| `/creditos` | `app/creditos/page.tsx` | Estática com cache; `noindex`; fora do sitemap |
 | `/sitemap.xml`, `/robots.txt` | `app/sitemap.ts`, `app/robots.ts` | Cache de 1 h |
 | `POST /api/revalidate` | `app/api/revalidate/route.ts` | Dinâmica, protegida por segredo |
 | `/nao-encontrado/imovel`, `/nao-encontrado/lancamento` | `app/nao-encontrado/*` | Internas: destino do proxy (sempre 404) |
@@ -83,10 +84,10 @@ agencies (1) ──< developments (N)
 
 | Tabela | Campos principais | Observações |
 |---|---|---|
-| `agencies` | `slug` (único), `name`, `logo_url`, `primary_color`, `secondary_color`, `phone`, `whatsapp`, `email`, `address`, `about_text`, `privacy_text`, `terms_text` | Configuração da instalação. Leitura pública. |
+| `agencies` | `slug` (único), `name`, `logo_url`, `primary_color`, `secondary_color`, `phone`, `whatsapp`, `email`, `address`, `about_text`, `privacy_text`, `terms_text`, `hero_image_url`, `hero_image_credit`, `hero_image_credit_url` | Configuração da instalação. Leitura pública. `hero_image_*`: foto do topo da home (opcional). |
 | `developments` | `agency_id`, `slug`, `name`, `kind` (residencial/comercial), `city`, `neighborhood`, `expected_delivery`, `published` | Único por `(agency_id, slug)`. |
 | `properties` | `agency_id`, `development_id?`, `slug`, `title`, `type`, `status`, `price`, `city`, `neighborhood`, `lat`, `lng`, `bedrooms`, `bathrooms`, `parking_spots`, `area_m2`, `featured`, `published`, `created_at`, `updated_at` | Único por `(agency_id, slug)`. `updated_at` mantido por trigger. |
-| `property_photos` | `agency_id`, `property_id`, `storage_path`, `position`, `alt` | Arquivo no bucket público `property-photos`. |
+| `property_photos` | `agency_id`, `property_id`, `storage_path`, `position`, `alt`, `credit`, `credit_url` | Arquivo no bucket público `property-photos`. `credit`/`credit_url` só para fotos de terceiros (licença CC); vazios em fotos próprias. |
 | view `property_locations` | `agency_id`, `city`, `neighborhood` distintos de publicados | `security_invoker`: respeita a RLS de quem consulta. |
 
 Enums: `property_type` (apartamento, casa, cobertura, terreno, sala_comercial, loja, galpao),
@@ -95,7 +96,7 @@ Enums: `property_type` (apartamento, casa, cobertura, terreno, sala_comercial, l
 Índices: `properties (agency_id, published, city, neighborhood)`, `(price)`, `(created_at)`,
 `(development_id)`; `property_photos (property_id, position)`; `developments (agency_id, published)`.
 
-Migrations: `supabase/migrations/20261125000001_catalogo.sql`, `20261125000002_property_locations.sql`.
+Migrations: `supabase/migrations/20261125000001_catalogo.sql`, `20261125000002_property_locations.sql`, `20261125000003_photo_credits.sql`, `20261125000004_agency_hero.sql`.
 
 ## 5. Segurança
 
@@ -125,15 +126,49 @@ Migrations: `supabase/migrations/20261125000001_catalogo.sql`, `20261125000002_p
 ## 7. Tema e marca
 
 `brandCssVars(agency)` (em `src/lib/theme.ts`) gera as variáveis CSS aplicadas no `<html>`.
+Cores padrão (quando a agência não define as suas): **terracota `#b4532a` + oliva `#5f6b3a`**,
+com neutros quentes (fundo areia `#f6f1ea`).
+
+**Modo claro e escuro**
+- A classe `dark` no `<html>` liga o modo escuro (`@custom-variant dark` em `globals.css`). Os
+  neutros (`--page`, `--surface`, `--ink`, `--ink-muted`, `--line`, `--night`) têm um valor por modo,
+  então as classes `bg-page`, `text-ink` etc. se ajustam sozinhas.
+- Quem decide a classe: o script `THEME_INIT_SCRIPT` (`src/lib/theme-mode.ts`), inline no `<head>`
+  e executado antes da primeira pintura. Ele usa a escolha salva no `localStorage` (`tema` =
+  `claro`/`escuro`) ou, sem escolha, o modo do sistema. O botão `ThemeToggle` troca a classe e
+  salva a escolha. O `<html>` tem `suppressHydrationWarning` porque a classe muda antes da hidratação.
+- A cor da marca usada como texto tem duas variantes calculadas no servidor:
+  `--brand-text-light` (escurecida até 4,5:1 sobre o fundo claro) e `--brand-text-dark`
+  (clareada até 4,5:1 sobre o fundo escuro). O CSS aponta `--brand-text` para uma ou outra
+  conforme o modo. `--brand-text` não pode vir inline: o estilo inline venceria a regra do `.dark`.
+- **Regra:** nunca use cores fixas (`bg-white`, `text-black`, `gray-*`) em componentes. As exceções
+  são texto branco sobre foto (topo da home), sobre o rodapé escuro e sobre os botões de WhatsApp.
 O Tailwind expõe classes ligadas a elas (`src/app/globals.css`):
 
 | Classe | Uso |
 |---|---|
 | `bg-brand` + `text-brand-contrast` | Botões, rodapé (fundo na cor da marca, texto legível). |
-| `text-brand-text` | Cor da marca como texto em fundo claro (preço, links). Cores claras são escurecidas automaticamente até contraste 4,5:1. |
+| `text-brand-text` | Cor da marca como texto sobre o fundo da página (preço, links), legível nos dois modos (4,5:1). |
 | `bg-brand-secondary` + `text-brand-secondary-contrast` | Selos (Na planta, Residencial…). |
 | `text-brand-secondary-text` | Cor secundária como texto. |
-| `bg-page`, `bg-surface`, `text-ink`, `text-ink-muted`, `border-line` | Neutros da identidade visual. |
+| `bg-page`, `bg-surface`, `text-ink`, `text-ink-muted`, `border-line` / `ring-line` | Neutros da identidade visual. |
+| `bg-night` | Fundo escuro neutro do rodapé. |
+| `bg-whatsapp` | Botões de WhatsApp (`#15803d`, contraste 5:1 com texto branco). |
+
+**Movimento** (utilitários próprios em `globals.css`; nenhuma biblioteca de animação):
+
+| Classe | Efeito |
+|---|---|
+| `enter`, `enter-1`, `enter-2` | Entrada única ao carregar (topo da home), em sequência. |
+| `lift` | Card sobe 2 px e ganha sombra no hover. |
+| `zoom-media` | Foto cresce 3% dentro da moldura no hover do card (`group`). |
+| `press` | Botão escurece no hover e "afunda" 2% no clique. |
+| `link-draw` | Sublinhado que se desenha no hover/foco. |
+
+Com "reduzir movimento" ligado no sistema, todas as animações e transições ficam instantâneas.
+
+Espaço antes do rodapé: `<main>` ganha `pb-20`, exceto quando a página termina numa faixa de cor
+marcada com `data-end-band`. A home usa isso.
 
 ## 8. Decisões técnicas importantes
 

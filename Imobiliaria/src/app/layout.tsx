@@ -6,11 +6,12 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Inter } from "next/font/google";
-import { getAgencyCached } from "@/lib/data/cached";
+import { getAgencyCached, listPhotoCreditsCached } from "@/lib/data/cached";
 import { brandCssVars } from "@/lib/theme";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { THEME_INIT_SCRIPT } from "@/lib/theme-mode";
 import "./globals.css";
 
 const inter = Inter({
@@ -30,17 +31,24 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const agency = await getAgencyCached();
+  const [agency, credits] = await Promise.all([getAgencyCached(), listPhotoCreditsCached()]);
   return (
     <html
       lang="pt-BR"
       className={`${inter.variable} h-full antialiased`}
       style={brandCssVars(agency) as CSSProperties}
+      // A classe `dark` é posta pelo script abaixo antes da hidratação: diferença esperada.
+      suppressHydrationWarning
     >
+      <head>
+        {/* Decide claro/escuro antes da primeira pintura (sem "piscar"). Ver src/lib/theme-mode.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <SiteHeader agency={agency} />
-        <main className="flex-1">{children}</main>
-        <SiteFooter agency={agency} />
+        {/* Espaço antes do rodapé, exceto quando a página termina numa faixa de cor (data-end-band). */}
+        <main className="flex-1 [&:not(:has([data-end-band]))]:pb-20">{children}</main>
+        <SiteFooter agency={agency} showPhotoCredits={credits.length > 0} />
         <WhatsAppButton
           phone={agency.whatsapp}
           message={`Olá! Vim pelo site da ${agency.name} e gostaria de mais informações.`}

@@ -16,7 +16,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
         <button
           type="button"
           onClick={reset}
-          className="rounded-control bg-brand px-5 py-2.5 font-semibold text-brand-contrast"
+          className="press rounded-control bg-brand px-5 py-2.5 font-semibold text-brand-contrast"
         >
           Tentar de novo
         </button>

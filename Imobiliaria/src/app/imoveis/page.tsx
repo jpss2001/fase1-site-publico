@@ -34,7 +34,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/imoveis">):
 
 export default function ImoveisPage({ searchParams }: PageProps<"/imoveis">) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
       <Suspense fallback={<ResultsSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
@@ -49,7 +49,7 @@ async function Results({ searchParams }: Pick<PageProps<"/imoveis">, "searchPara
 
   return (
     <>
-      <h1 className="text-2xl font-bold">{searchTitle(filters)}</h1>
+      <h1 className="text-3xl font-bold sm:text-4xl">{searchTitle(filters)}</h1>
       <div className="mt-6 grid gap-8 lg:grid-cols-[280px_1fr]">
         <aside>
           {/* key: remonta o formulário quando a URL muda (voltar/avançar, limpar). */}
@@ -74,7 +74,7 @@ async function Results({ searchParams }: Pick<PageProps<"/imoveis">, "searchPara
               </p>
               <Link
                 href="/imoveis"
-                className="mt-4 inline-block rounded-control bg-brand px-4 py-2 font-semibold text-brand-contrast"
+                className="press mt-4 inline-block rounded-control bg-brand px-4 py-2 font-semibold text-brand-contrast"
               >
                 Limpar filtros
               </Link>

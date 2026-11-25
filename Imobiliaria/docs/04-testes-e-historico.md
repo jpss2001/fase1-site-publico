@@ -10,20 +10,22 @@ Período: 25/11/2026 · Branch: `fase1-site-publico`
 
 ## 1. Resultado atual
 
-Última execução completa (`lint → typecheck → unitários → integração → E2E`), após as correções
-da revisão final:
+Última execução completa (`lint → typecheck → unitários → integração → E2E`), após a nova
+paleta, a foto do topo configurável e o modo escuro (§4, "Paleta, foto do topo e modo escuro"):
 
 | Suíte | Comando | Arquivos | Testes | Resultado |
 |---|---|---|---|---|
 | Lint | `npm run lint` | — | — | ✅ sem avisos |
 | Tipos | `npm run typecheck` | — | — | ✅ sem erros |
-| Unitários | `npm test` | 8 | **45** | ✅ 45/45 |
-| Integração (banco real) | `npm run test:int` | 4 | **41** | ✅ 41/41 |
-| Ponta a ponta (navegador) | `npm run test:e2e` | 5 | **39** | ✅ 39/39 |
-| **Total** | | **17** | **125** | ✅ |
+| Unitários | `npm test` | 8 | **50** | ✅ 50/50 |
+| Integração (banco real) | `npm run test:int` | 4 | **47** | ✅ 47/47 |
+| Ponta a ponta (navegador) | `npm run test:e2e` | 7 | **49** | ✅ 49/49 |
+| **Total** | | **19** | **146** | ✅ |
 
 Evolução: ao fim da Task 11 eram 38 + 39 + 38 = 115 testes. A revisão final acrescentou 10
-testes que reproduzem os problemas encontrados (ver §4).
+testes que reproduzem os problemas encontrados (125). A revisão de design acrescentou 9: 4 de
+integração e 3 E2E para os créditos das fotos, e 2 E2E para o novo topo da home (134). Paleta,
+foto do topo e modo escuro: +5 unitários, +2 de integração e +5 E2E (146).
 
 ## 2. Estratégia de testes
 
@@ -45,11 +47,11 @@ sem o código existir indica um teste errado, e isso aconteceu e foi corrigido (
 
 ## 3. Inventário e rastreabilidade
 
-### Unitários (45)
+### Unitários (50)
 | Arquivo | Testes | Requisitos |
 |---|---|---|
 | `src/lib/search/filters.test.ts` | 16: inválidos, tipo/status desconhecidos, página negativa/fracionária/absurda, mín/máx invertidos, repetidos, negativos, **overflow do Postgres**, tetos, ordem, espaços, URL padrão, ida-e-volta | RF-04, RNF-05 |
-| `src/lib/theme.test.ts` | 9: hex válido/curto/inválido, contraste do texto sobre a marca, **marca como texto em fundo claro**, selos | RF-15, RNF-06 |
+| `src/lib/theme.test.ts` | 14: cores padrão terracota/oliva, fundos de referência, hex válido/curto/inválido, contraste do texto sobre a marca, **marca como texto legível no modo claro e no escuro**, não emite `--brand-text` inline, selos | RF-15, RF-21, RNF-06 |
 | `src/components/PropertyCard.test.tsx` | 5: imagem padrão, capa, preço/link, **foco visível**, terreno sem zeros | RF-08, RNF-06 |
 | `src/lib/contact.test.ts` | 5: formatos de telefone, +55, DDD 55, vazio, mensagem codificada | RF-10, RF-14 |
 | `src/lib/default-texts.test.ts` | 4: texto da agência, modelo com nome/LGPD, só espaços, `{nome}` | RF-13 |
@@ -57,18 +59,20 @@ sem o código existir indica um teste errado, e isso aconteceu e foi corrigido (
 | `src/lib/geo.test.ts` | 2: arredondamento, nunca coordenada exata | RF-09 |
 | `src/test/smoke.test.ts` | 1 | — |
 
-### Integração (41)
+### Integração (47)
 | Arquivo | Testes | Requisitos |
 |---|---|---|
 | `src/test/rls-catalogo.int.test.ts` | 8: anon lê publicado; não lê não publicado, fotos dele, empreendimento oculto; não insere, altera nem apaga; lê agências | RNF-01, RF-11 |
-| `src/test/data.int.test.ts` | 22: filtros (cidade, bairro+tipo, preço, quartos, área), ordem, páginas disjuntas, página 999, não publicados, capas, detalhe, `isPublishedSlug`, destaques, cidades, agência, **AGENCY_SLUG inválido em dev/produção**, empreendimentos | RF-01, RF-03 a RF-07, RF-11, RF-12, RNF-13 |
-| `src/test/seed.int.test.ts` | 6: idempotência, nome, não publicado, publicado sem foto, unidade, 3 empreendimentos + destaques | RF-17 |
+| `src/test/data.int.test.ts` | 26: filtros (cidade, bairro+tipo, preço, quartos, área), ordem, páginas disjuntas, página 999, não publicados, capas, detalhe, `isPublishedSlug`, destaques, cidades, agência, **AGENCY_SLUG inválido em dev/produção**, empreendimentos, **crédito das fotos (card, detalhe, lista de créditos, foto do topo)** | RF-01, RF-03 a RF-07, RF-11, RF-12, RF-19, RNF-13 |
+| `src/test/seed.int.test.ts` | 8: idempotência, nome, não publicado, publicado sem foto, **toda foto com crédito e origem**, **foto do topo da agência com crédito**, unidade, 3 empreendimentos + destaques | RF-17, RF-19, RF-20 |
 | `src/test/sitemap.int.test.ts` | 5: inclui publicados, exclui não publicados, páginas fixas, URLs absolutas, sem repetição | RF-16 |
 
-### Ponta a ponta (39)
+### Ponta a ponta (49)
 | Arquivo | Testes | Requisitos |
 |---|---|---|
-| `e2e/home.spec.ts` | 6: nome/destaques/lançamentos, busca rápida, bairro dependente, WhatsApp, **sem WhatsApp**, **sem logo/com logo** | RF-01, RF-02, RF-14, RF-15 |
+| `e2e/home.spec.ts` | 8: nome/destaques/lançamentos, **título com cidades e total**, **"Onde atuamos" → busca da cidade**, busca rápida, bairro dependente, WhatsApp, **sem WhatsApp**, **sem logo/com logo** | RF-01, RF-02, RF-14, RF-15 |
+| `e2e/creditos.spec.ts` | 3: crédito na galeria com link, crédito da foto do topo, rodapé → `/creditos` | RF-19 |
+| `e2e/tema.spec.ts` | 5: escuro quando o sistema é escuro, claro quando é claro, **botão troca o modo e a escolha sobrevive ao recarregar**, foto do topo configurada, sem foto configurada → capa de destaque | RF-20, RF-21 |
 | `e2e/busca.spec.ts` | 10: cidade+preço na URL, recarregar, bairro, ordenação, paginação+total, página 999, sem resultado, inválidos, **números absurdos**, título | RF-03 a RF-07, RF-16, RNF-05 |
 | `e2e/imovel.spec.ts` | 9: dados+galeria+WhatsApp, troca de foto, mapa, sem fotos, **não publicado → 404**, inexistente → 404, link do empreendimento, sem "Agendar visita", card → página | RF-08 a RF-11 |
 | `e2e/lancamentos.spec.ts` | 5: lista com tipo/entrega, só unidades publicadas, navegação, inexistente → 404, **não publicado → 404 e fora da lista** | RF-12, RF-11 |
@@ -243,6 +247,93 @@ O único sinal era um aviso no log.
 → Em **produção**, `getAgency()` agora falha com a mensagem "AGENCY_SLUG=… não existe na tabela
 agencies" (o build para). Em desenvolvimento mantém a configuração neutra. 1 teste falhou e passou.
 
+### Revisão de design (plugins taste-skill e react-bits)
+
+Depois da fase 1 pronta, o design foi revisto com os plugins instalados pelo usuário:
+**taste-skill** (regras de design para sites profissionais) e **react-bits** (componentes animados).
+Respostas do usuário antes de começar: **polimento forte** (manter estrutura e funcionalidades),
+**manter verde + roxo**, **fotos reais com licença livre**, **animações sutis**.
+
+O que mudou no visual:
+- **Topo da home** em tela quase cheia: foto grande, título com as cidades atendidas ("Imóveis à
+  venda em Campinas, Ribeirão Preto e Sorocaba") e o total de imóveis publicados. Tudo vem do banco.
+  Entrada suave única ao carregar.
+- **Nova seção "Onde atuamos"**: uma entrada por cidade, com o número de bairros, levando à busca filtrada.
+- **Lançamentos** numa faixa branca e **contato** numa faixa na cor da marca, com botões de
+  WhatsApp e telefone. O **rodapé** passou a ser escuro neutro, para não repetir a faixa da marca.
+- **Cards**: cantos de 14 px, tipo do imóvel acima do título, preço em destaque, linha divisória
+  antes das características. No hover o card sobe 2 px e a foto cresce 3% dentro da moldura.
+- **Cabeçalho fixo** com leve transparência; links com sublinhado que se desenha; áreas de toque
+  de 44 px no celular.
+- **Botões** respondem ao hover (escurecem) e ao clique ("afundam" 2%).
+- Títulos maiores (`text-3xl`/`4xl`) e mais espaço entre as seções.
+- Todo movimento para quando o sistema pede "reduzir movimento".
+
+**ERR-30 — Fotos de demonstração eram ilustrações; fotos reais exigem crédito.**
+As ilustrações geradas (D-04) deixavam a demonstração pouco convincente. As fotos livres do
+Wikimedia Commons (CC0, CC BY, CC BY-SA) **exigem** autor e licença visíveis, e o banco não
+tinha onde guardar isso.
+→ Migration `20261125000003_photo_credits.sql`: colunas `credit` e `credit_url` em
+`property_photos`. O crédito aparece sob a foto da galeria e no canto do topo da home. A nova
+página `/creditos` lista todos os créditos e tem link no rodapé, que só aparece quando há fotos
+com crédito: imobiliárias com fotos próprias não veem nada disso. 16 fotos em
+`scripts/demo-photos/`, com autor, licença e origem em `creditos.json`. O gerador de
+ilustrações foi removido. Testes: 4 de integração e 3 E2E falharam antes da implementação e passaram depois.
+
+**ERR-31 — Foto de galpão com logo de empresa e o nome dela no crédito.**
+A primeira foto escolhida para "galpão" mostrava a fachada de uma empresa real, com a logo
+visível, e o crédito trazia o nome dela. Ela apareceu como foto de abertura da home, porque o primeiro
+destaque era um galpão.
+→ Trocada por uma foto CC0 sem marca. O topo da home passou a preferir a capa de um destaque
+residencial (casa, depois apartamento, depois cobertura), que abre melhor a página.
+Encontrado olhando os prints, não por teste automático.
+
+**ERR-32 — Faixa cinza entre "Lançamentos" e a faixa de contato.**
+As duas faixas tinham margem entre si e sobrava um pedaço do fundo da página.
+→ A faixa de contato perde a margem quando vem logo depois de outra faixa (`[[data-band]+&]:mt-0`).
+O espaço antes do rodapé só existe quando a página não termina numa faixa (`data-end-band`). Encontrado
+pelos prints.
+
+Obs.: os 2 testes E2E novos da home (título e "Onde atuamos") foram escritos **depois** do
+código, durante a revisão visual. Passaram de primeira, então não há prova de que falhariam
+sem a implementação.
+
+### Paleta, foto do topo e modo escuro
+
+Pedido do usuário: novas cores base, foto do topo com mais personalidade e modo escuro.
+Respostas antes de começar: **terracota + oliva**, **foto própria configurável** e **modo escuro
+que segue o sistema, com botão**.
+
+- **Paleta padrão:** terracota `#b4532a` + oliva `#5f6b3a`, fundo areia `#f6f1ea`, texto café
+  `#2a211c`, rodapé `#2a1f19`. Escuro: fundo `#171310`, superfícies `#211b17`, texto creme `#f3ece4`.
+- **Foto do topo:** migration `20261125000004_agency_hero.sql` (`hero_image_url`,
+  `hero_image_credit`, `hero_image_credit_url` em `agencies`). A home usa essa foto; sem ela, a capa
+  de um destaque, como antes. Na demonstração: skyline de Campinas (Elson Júnior, CC BY 2.0),
+  enviado pelo seed para `property-photos/agency/`. O crédito aparece no topo e em `/creditos`.
+- **Modo escuro:** ver [arquitetura §7](03-arquitetura.md#7-tema-e-marca).
+
+**ERR-33 — Cor da marca como texto ficaria ilegível no modo escuro.**
+`--brand-text` era calculada só para o fundo claro: o verde antigo (`#1f5f4a`) sobre o fundo escuro
+teria contraste ~2:1, e a terracota nova, 3,7:1.
+→ `theme.ts` passou a gerar duas variantes (`-light` escurecida e `-dark` clareada, ambas ≥ 4,5:1).
+O CSS escolhe a variante conforme o modo. 5 testes unitários falharam e passaram depois.
+
+**ERR-34 — Variável inline venceria o modo escuro.**
+Durante o desenho da solução: o `<html>` recebe as cores da marca como estilo inline, e estilo inline vence
+a regra `.dark { --brand-text: ... }`. O texto da marca ficaria com a cor do modo claro no escuro.
+→ O servidor emite só `--brand-text-light`/`-dark`, e `--brand-text` é definida no CSS. Um teste
+garante que `--brand-text` não é emitida inline.
+
+**ERR-35 — Constante exportada de um módulo `"use client"`.**
+O script do modo escuro foi escrito primeiro dentro do componente do botão (`"use client"`). O layout
+(componente de servidor) importaria uma *referência de cliente*, não a string, e o script sairia
+vazio. → Movido para `src/lib/theme-mode.ts`, um módulo comum. Encontrado na revisão do próprio
+código, antes de rodar.
+
+Obs.: os 5 E2E de `tema.spec.ts` foram escritos antes da implementação, mas **não foram executados
+antes dela** (o RED não foi observado). Passaram depois. Os testes unitários e de integração
+dessa etapa tiveram o RED observado.
+
 ## 5. Decisões tomadas durante a implementação
 
 Decisões tomadas sem consulta prévia, registradas com o motivo e o custo caso estejam erradas.
@@ -252,18 +343,26 @@ Decisões tomadas sem consulta prévia, registradas com o motivo e o custo caso 
 | D-01 | Branch `fase1-site-publico` em vez de trabalhar no `main` | `main` sem commits; preservar | Fazer o merge depois |
 | D-02 | Next.js 16 em vez de 15 | Versão atual, suportada | APIs diferentes das assumidas no plano |
 | D-03 | Leitura pública sem cookies (`createServerClient` simples) | Fase 1 não tem login; cookies impediriam o cache | Fase 2 adiciona um cliente com sessão |
-| D-04 | Fotos de demonstração são ilustrações geradas | Zero risco de direitos autorais; reproduzíveis | Demonstração menos realista (basta trocar os arquivos) |
+| D-04 | ~~Fotos de demonstração são ilustrações geradas~~ → **substituída na revisão de design (D-16)** | — | — |
 | D-05 | Seed recria as fotos da agência a cada execução | Mantém contagens iguais (idempotência) | Fotos adicionadas à mão na agência demo somem ao rodar o seed |
 | D-06 | View `property_locations` | Limite de 1000 linhas do PostgREST | Uma view a mais |
 | D-07 | Cache de 1 min + `/api/revalidate` | Exigência do Next 16; desempenho | Até 1 min de atraso sem chamar a rota |
 | D-08 | `<img>` simples em vez de `next/image` | Endereço do Storage varia por instalação | Sem redimensionamento automático (rever na fase 2) |
-| D-09 | Fundo da home = foto do 1º destaque | Sem imagem fixa de marca no código | A capa pode parecer "foto de anúncio" |
+| D-09 | Fundo da home = capa de um destaque (residencial de preferência) | Sem imagem fixa de marca no código | A capa pode parecer "foto de anúncio"; a imobiliária controla pelo que marca como destaque |
 | D-10 | Proxy para 404 real | Ver ERR-24 | +1 consulta leve por acesso/prefetch de detalhe |
 | D-11 | Mapa com círculo de 250 m | Privacidade do endereço | Menos preciso para o visitante |
 | D-12 | URL canônica da busca sem `pagina` | Evitar páginas duplicadas | Buscadores percorrem menos as páginas 2+ (imóveis seguem no sitemap). O revisor sugeriu manter `pagina`; mantida a decisão por ora |
 | D-13 | Capa do empreendimento = foto de uma unidade | Não há tabela de fotos de empreendimento na fase 1 | Pode mostrar uma foto interna |
 | D-14 | Textos de LGPD/termos são um modelo | Não substituem orientação jurídica | Cada imobiliária deve revisar com seu jurídico |
 | D-15 | Produção falha com `AGENCY_SLUG` inválido | Ver ERR-29 | Deploy sem a linha da agência não sobe |
+| D-16 | Fotos de demonstração reais (Wikimedia Commons, licenças CC) com crédito | Demonstração convincente para vender o modelo | Fotos de terceiros: o crédito precisa continuar visível. Não use essas fotos como se fossem de um imóvel real |
+| D-17 | ~~Mantido o roxo~~ → substituído por terracota + oliva a pedido do usuário (D-20) | — | — |
+| D-18 | Nenhum componente do react-bits usado | Tom "sóbrio e confiável" + animações sutis: CSS próprio basta e não adiciona dependências | Se quiserem efeitos de destaque, o plugin está disponível |
+| D-19 | Créditos com legenda sob a foto, apesar de o taste-skill proibir legendas | As licenças CC BY/BY-SA exigem atribuição; a legenda só aparece em fotos de terceiros | — |
+| D-20 | Paleta padrão terracota + oliva com neutros quentes | Escolha do usuário ("mais personalidade") | Agências com cores próprias não são afetadas |
+| D-21 | Foto do topo como campo da agência (não como arquivo no código) | Cada imobiliária tem a sua; nada de marca no código | Sem foto configurada, volta a usar a capa de um destaque |
+| D-22 | Modo escuro por classe + script no `<head>` (não só `prefers-color-scheme`) | Permite o botão e evita "piscar" no modo errado | Script inline mínimo; com JavaScript desligado, fica sempre claro |
+| D-23 | Escolha do modo guardada só no navegador (`localStorage`) | Fase 1 não tem login | Não acompanha o visitante entre aparelhos |
 
 ## 6. Pendências conhecidas (não corrigidas)
 
@@ -271,7 +370,7 @@ Apontadas como **menores** na revisão final. Registradas para decisão; nenhuma
 
 | # | Pendência | Efeito | Sugestão |
 |---|---|---|---|
-| P-01 | Verde do WhatsApp (`#25d366`) com texto branco tem contraste ~2:1 | Botão menos legível para baixa visão | Verde mais escuro (`#128c4a`) |
+| ~~P-01~~ | ~~Verde do WhatsApp com contraste ~2:1~~ | **Resolvida na revisão de design:** `bg-whatsapp` = `#15803d` (contraste 5:1 com branco) | — |
 | P-02 | `?cidade=<qualquer coisa>` gera página indexável sem resultados | Páginas vazias podem ser indexadas | `noindex` quando não houver resultados |
 | P-03 | `listDevelopments` baixa todas as unidades e fotos só para contar e escolher a capa | Mais lento com muitos lançamentos; capa pode variar | Contagem no banco + consulta ordenada para a capa |
 | P-04 | `/api/revalidate` com corpo `null` responde 500 | Só afeta quem já tem o segredo | Validar o corpo |

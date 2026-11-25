@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: PageProps<"/imoveis/[slug]">)
 
 export default function PropertyPage({ params }: PageProps<"/imoveis/[slug]">) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-8">
+    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6">
       <Suspense fallback={<DetailSkeleton />}>
         <PropertyDetails params={params} />
       </Suspense>
@@ -92,28 +92,28 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
         <div className="min-w-0">
           <Gallery photos={p.photos} title={p.title} />
 
-          <section className="mt-8">
-            <h2 className="text-lg font-semibold">Características</h2>
+          <section className="mt-10">
+            <h2 className="text-xl font-semibold">Características</h2>
             <dl data-testid="features" className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {specs.map((s) => (
-                <div key={s.label} className="rounded-card border border-line bg-surface p-3">
+                <div key={s.label} className="rounded-card bg-surface p-4 ring-1 ring-line">
                   <dt className="text-xs uppercase tracking-wide text-ink-muted">{s.label}</dt>
-                  <dd className="font-semibold">{s.value}</dd>
+                  <dd className="mt-0.5 text-lg font-semibold">{s.value}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
           {p.description && (
-            <section className="mt-8">
-              <h2 className="text-lg font-semibold">Descrição</h2>
+            <section className="mt-10">
+              <h2 className="text-xl font-semibold">Descrição</h2>
               <p className="mt-3 whitespace-pre-line leading-relaxed">{p.description}</p>
             </section>
           )}
 
           {location && (
-            <section className="mt-8">
-              <h2 className="text-lg font-semibold">Localização aproximada</h2>
+            <section className="mt-10">
+              <h2 className="text-xl font-semibold">Localização aproximada</h2>
               <p className="mt-1 text-sm text-ink-muted">
                 {p.neighborhood}, {p.city}. O endereço exato é informado pela nossa equipe.
               </p>
@@ -124,18 +124,18 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-6 lg:self-start">
-          <div className="rounded-card border border-line bg-surface p-5">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-card bg-surface p-6 shadow-[0_20px_40px_-24px_rgb(21_32_28/0.35)] ring-1 ring-line">
             {p.status !== "pronto" && (
-              <span className="inline-block rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-brand-secondary-contrast">
+              <span className="inline-block rounded-full bg-brand-secondary px-2.5 py-1 text-xs font-semibold text-brand-secondary-contrast">
                 {PROPERTY_STATUS_LABEL[p.status]}
               </span>
             )}
-            <h1 className="mt-2 text-xl font-bold leading-snug">{p.title}</h1>
+            <h1 className="mt-3 text-2xl font-bold leading-snug">{p.title}</h1>
             <p className="mt-1 text-sm text-ink-muted">
               {p.neighborhood}, {p.city}
             </p>
-            <p data-testid="detail-price" className="mt-4 text-3xl font-bold text-brand-text">
+            <p data-testid="detail-price" className="mt-5 text-3xl font-bold tracking-tight text-brand-text">
               {formatBRL(p.price)}
             </p>
 
@@ -155,7 +155,7 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="property-whatsapp"
-                  className="flex items-center justify-center gap-2 rounded-control bg-[#25d366] px-4 py-3 font-semibold text-white hover:opacity-90"
+                  className="press flex min-h-12 items-center justify-center gap-2 rounded-control bg-whatsapp px-4 py-3 font-semibold text-white"
                 >
                   <WhatsAppIcon width={20} height={20} />
                   Falar no WhatsApp
@@ -164,7 +164,7 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
               {tel && (
                 <a
                   href={tel}
-                  className="rounded-control border border-brand px-4 py-3 text-center font-semibold text-brand-text hover:bg-brand hover:text-brand-contrast"
+                  className="press flex min-h-12 items-center justify-center rounded-control px-4 py-3 text-center font-semibold text-brand-text ring-1 ring-brand hover:bg-brand hover:text-brand-contrast"
                 >
                   Ligar: {agency.phone}
                 </a>
@@ -172,7 +172,7 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
               {features.visits && (
                 <button
                   type="button"
-                  className="rounded-control bg-brand px-4 py-3 font-semibold text-brand-contrast"
+                  className="press rounded-control bg-brand px-4 py-3 font-semibold text-brand-contrast"
                 >
                   Agendar visita
                 </button>

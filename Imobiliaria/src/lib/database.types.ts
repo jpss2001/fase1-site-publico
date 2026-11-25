@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "agencies": {
                   Row: {
-                    "about_text": string | null,"address": string | null,"created_at": string,"email": string | null,"id": string,"logo_url": string | null,"name": string,"phone": string | null,"primary_color": string | null,"privacy_text": string | null,"secondary_color": string | null,"slug": string,"terms_text": string | null,"whatsapp": string | null
+                    "about_text": string | null,"address": string | null,"created_at": string,"email": string | null,"hero_image_credit": string | null,"hero_image_credit_url": string | null,"hero_image_url": string | null,"id": string,"logo_url": string | null,"name": string,"phone": string | null,"primary_color": string | null,"privacy_text": string | null,"secondary_color": string | null,"slug": string,"terms_text": string | null,"whatsapp": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "about_text"?: string | null,"address"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"logo_url"?: string | null,"name": string,"phone"?: string | null,"primary_color"?: string | null,"privacy_text"?: string | null,"secondary_color"?: string | null,"slug": string,"terms_text"?: string | null,"whatsapp"?: string | null
+                    "about_text"?: string | null,"address"?: string | null,"created_at"?: string,"email"?: string | null,"hero_image_credit"?: string | null,"hero_image_credit_url"?: string | null,"hero_image_url"?: string | null,"id"?: string,"logo_url"?: string | null,"name": string,"phone"?: string | null,"primary_color"?: string | null,"privacy_text"?: string | null,"secondary_color"?: string | null,"slug": string,"terms_text"?: string | null,"whatsapp"?: string | null
                   }
                   Update: {
-                    "about_text"?: string | null,"address"?: string | null,"created_at"?: string,"email"?: string | null,"id"?: string,"logo_url"?: string | null,"name"?: string,"phone"?: string | null,"primary_color"?: string | null,"privacy_text"?: string | null,"secondary_color"?: string | null,"slug"?: string,"terms_text"?: string | null,"whatsapp"?: string | null
+                    "about_text"?: string | null,"address"?: string | null,"created_at"?: string,"email"?: string | null,"hero_image_credit"?: string | null,"hero_image_credit_url"?: string | null,"hero_image_url"?: string | null,"id"?: string,"logo_url"?: string | null,"name"?: string,"phone"?: string | null,"primary_color"?: string | null,"privacy_text"?: string | null,"secondary_color"?: string | null,"slug"?: string,"terms_text"?: string | null,"whatsapp"?: string | null
                   }
                   Relationships: [
                     
@@ -85,14 +85,14 @@ isOneToOne: false
                   ]
                 },"property_photos": {
                   Row: {
-                    "agency_id": string,"alt": string | null,"id": string,"position": number,"property_id": string,"storage_path": string
+                    "agency_id": string,"alt": string | null,"credit": string | null,"credit_url": string | null,"id": string,"position": number,"property_id": string,"storage_path": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agency_id": string,"alt"?: string | null,"id"?: string,"position"?: number,"property_id": string,"storage_path": string
+                    "agency_id": string,"alt"?: string | null,"credit"?: string | null,"credit_url"?: string | null,"id"?: string,"position"?: number,"property_id": string,"storage_path": string
                   }
                   Update: {
-                    "agency_id"?: string,"alt"?: string | null,"id"?: string,"position"?: number,"property_id"?: string,"storage_path"?: string
+                    "agency_id"?: string,"alt"?: string | null,"credit"?: string | null,"credit_url"?: string | null,"id"?: string,"position"?: number,"property_id"?: string,"storage_path"?: string
                   }
                   Relationships: [
                     {

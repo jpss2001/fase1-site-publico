@@ -14,22 +14,22 @@ export function DevelopmentCard({ development: d }: { development: DevelopmentSu
   return (
     <article
       data-testid="development-card"
-      className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-md"
+      className="lift group relative flex flex-col overflow-hidden rounded-card bg-surface ring-1 ring-line"
     >
-      <div className="relative aspect-[16/9] bg-page">
+      <div className="relative aspect-[16/10] overflow-hidden bg-page">
         {/* eslint-disable-next-line @next/next/no-img-element -- URLs do Storage variam por instalação */}
         <img
           src={d.coverUrl ?? PLACEHOLDER_IMAGE}
           alt={d.coverUrl ? `Imagem de ${d.name}` : "Empreendimento sem foto"}
           loading="lazy"
-          className="h-full w-full object-cover"
+          className="zoom-media h-full w-full object-cover"
         />
-        <span className="absolute left-3 top-3 rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-brand-secondary-contrast">
+        <span className="absolute left-3 top-3 rounded-full bg-brand-secondary px-2.5 py-1 text-xs font-semibold shadow-sm text-brand-secondary-contrast">
           {KIND_LABEL[d.kind]}
         </span>
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
-        <h3 className="text-lg font-semibold">
+      <div className="flex flex-1 flex-col gap-1 p-5">
+        <h3 className="text-xl font-semibold">
           <Link href={`/lancamentos/${d.slug}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand">
             {d.name}
           </Link>
@@ -37,7 +37,7 @@ export function DevelopmentCard({ development: d }: { development: DevelopmentSu
         {(d.neighborhood || d.city) && (
           <p className="text-sm text-ink-muted">{[d.neighborhood, d.city].filter(Boolean).join(", ")}</p>
         )}
-        <div className="mt-auto flex flex-wrap justify-between gap-2 pt-3 text-sm">
+        <div className="mt-auto flex flex-wrap justify-between gap-2 border-t border-line pt-3.5 text-sm">
           {delivery && <span data-testid="delivery">Entrega prevista: {delivery}</span>}
           <span className="text-ink-muted">
             {d.unitCount} {d.unitCount === 1 ? "unidade disponível" : "unidades disponíveis"}

@@ -87,7 +87,7 @@ export function SearchFilters({ filters, cities }: Props) {
   );
 
   return (
-    <form onSubmit={submit} aria-label="Filtros" className="grid gap-4 rounded-card border border-line bg-surface p-4">
+    <form onSubmit={submit} aria-label="Filtros" className="grid gap-4 rounded-card bg-surface ring-1 ring-line p-4">
       <Field id={`${id}-cidade`} label="Cidade">
         <select id={`${id}-cidade`} className={fieldClass} value={v.cidade} onChange={set("cidade")}>
           <option value="">Todas</option>
@@ -205,7 +205,7 @@ export function SearchFilters({ filters, cities }: Props) {
       </div>
       <button
         type="submit"
-        className="rounded-control bg-brand px-4 py-2.5 font-semibold text-brand-contrast hover:opacity-90"
+        className="press rounded-control bg-brand px-4 py-2.5 font-semibold text-brand-contrast"
       >
         Aplicar filtros
       </button>

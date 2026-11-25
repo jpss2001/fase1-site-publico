@@ -71,6 +71,30 @@ describe("seed de demonstração", () => {
     expect(semFotos.length).toBeGreaterThanOrEqual(1);
   });
 
+  test("toda foto de demonstração tem crédito e link de origem (licença livre)", async () => {
+    const { data, error } = await admin
+      .from("property_photos")
+      .select("credit, credit_url")
+      .eq("agency_id", id);
+    expect(error).toBeNull();
+    expect(data!.length).toBeGreaterThan(0);
+    for (const f of data!) {
+      expect(f.credit).toMatch(/CC|domínio público/i);
+      expect(f.credit_url).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+    }
+  });
+
+  test("agência demo tem foto de topo própria, com crédito e origem", async () => {
+    const { data } = await admin
+      .from("agencies")
+      .select("hero_image_url, hero_image_credit, hero_image_credit_url")
+      .eq("id", id)
+      .single();
+    expect(data!.hero_image_url).toMatch(/\/property-photos\/agency\/.+\.jpg$/);
+    expect(data!.hero_image_credit).toMatch(/CC|domínio público/i);
+    expect(data!.hero_image_credit_url).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+  });
+
   test("existe unidade ligada a empreendimento", async () => {
     const { count } = await admin
       .from("properties")

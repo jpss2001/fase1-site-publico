@@ -4,7 +4,7 @@
  */
 import { createServerClient } from "@/lib/supabase/server";
 import { getAgency } from "@/lib/data/agency";
-import { coverUrl } from "@/lib/data/photos";
+import { coverPhoto } from "@/lib/data/photos";
 import { CARD_SELECT, toCard, type CardRow, type PropertyCard } from "@/lib/data/properties";
 import type { Database } from "@/lib/database.types";
 
@@ -14,6 +14,7 @@ type SummaryFields = "slug" | "name" | "kind" | "description" | "city" | "neighb
 
 export type DevelopmentSummary = Pick<DevelopmentRow, SummaryFields> & {
   coverUrl: string | null;
+  coverCredit: string | null;
   unitCount: number;
 };
 
@@ -21,10 +22,10 @@ export type DevelopmentDetail = DevelopmentSummary &
   Pick<DevelopmentRow, "address"> & { units: PropertyCard[] };
 
 const SUMMARY_SELECT =
-  "id, slug, name, kind, description, city, neighborhood, expected_delivery, address, properties(property_photos(storage_path, position))";
+  "id, slug, name, kind, description, city, neighborhood, expected_delivery, address, properties(property_photos(storage_path, position, credit))";
 
 type SummaryRow = Pick<DevelopmentRow, SummaryFields | "id" | "address"> & {
-  properties: { property_photos: { storage_path: string; position: number }[] }[];
+  properties: { property_photos: { storage_path: string; position: number; credit: string | null }[] }[];
 };
 
 function toSummary(row: SummaryRow): DevelopmentSummary {
@@ -37,7 +38,7 @@ function toSummary(row: SummaryRow): DevelopmentSummary {
     city: row.city,
     neighborhood: row.neighborhood,
     expected_delivery: row.expected_delivery,
-    coverUrl: coverUrl(firstWithPhoto?.property_photos),
+    ...coverPhoto(firstWithPhoto?.property_photos),
     unitCount: row.properties.length,
   };
 }
