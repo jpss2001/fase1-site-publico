@@ -30,17 +30,17 @@ export function PropertyCard({ property: p }: { property: Card }) {
           className="h-full w-full object-cover"
         />
         {p.status !== "pronto" && (
-          <span className="absolute left-3 top-3 rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-white">
+          <span className="absolute left-3 top-3 rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-brand-secondary-contrast">
             {PROPERTY_STATUS_LABEL[p.status]}
           </span>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
-        <p data-testid="property-price" className="text-xl font-bold text-brand">
+        <p data-testid="property-price" className="text-xl font-bold text-brand-text">
           {formatBRL(p.price)}
         </p>
         <h3 className="text-base font-semibold leading-snug">
-          <Link href={`/imoveis/${p.slug}`} className="after:absolute after:inset-0 focus:outline-none">
+          <Link href={`/imoveis/${p.slug}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand">
             {p.title}
           </Link>
         </h3>

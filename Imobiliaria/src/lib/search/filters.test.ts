@@ -43,6 +43,30 @@ describe("parseFilters", () => {
     });
   });
 
+  test("quartos/banheiros/vagas fora de faixa (overflow no Postgres) são ignorados", () => {
+    // Revisão final: ?quartos=10000000000 virava erro 22003 (integer out of range) → 500.
+    expect(parseFilters({ quartos: "10000000000" }).quartos).toBeUndefined();
+    expect(parseFilters({ banheiros: "1e21" }).banheiros).toBeUndefined();
+    expect(parseFilters({ vagas: "100" }).vagas).toBeUndefined();
+    expect(parseFilters({ quartos: "99" }).quartos).toBe(99);
+  });
+
+  test("página absurda vira 1", () => {
+    // ?pagina=1e18 gerava offset fora do bigint (22003) → 500.
+    expect(parseFilters({ pagina: "1e18" }).pagina).toBe(1);
+    expect(parseFilters({ pagina: "1e20" }).pagina).toBe(1);
+    expect(parseFilters({ pagina: "10000" }).pagina).toBe(10000);
+    expect(parseFilters({ pagina: "10001" }).pagina).toBe(1);
+  });
+
+  test("preço e área acima do teto são ignorados", () => {
+    expect(parseFilters({ precoMax: "1e15", areaMin: "1e13" })).toMatchObject({
+      precoMax: undefined,
+      areaMin: undefined,
+    });
+    expect(parseFilters({ precoMax: "999999999999" }).precoMax).toBe(999999999999);
+  });
+
   test("ordem desconhecida vira recentes", () => {
     expect(parseFilters({ ordem: "qualquer" }).ordem).toBe("recentes");
     expect(parseFilters({ ordem: "preco_asc" }).ordem).toBe("preco_asc");

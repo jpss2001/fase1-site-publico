@@ -104,6 +104,14 @@ test.describe("busca /imoveis", () => {
     await expect(page.getByTestId("property-card")).toHaveCount(12);
   });
 
+  test("números absurdos na URL não derrubam a página (revisão final)", async ({ page }) => {
+    for (const q of ["quartos=10000000000", "banheiros=1e21", "pagina=1e18", "precoMax=1e15"]) {
+      const res = await page.goto(`/imoveis?${q}`);
+      expect(res?.status(), q).toBe(200);
+      await expect(page.getByTestId("result-count"), q).toBeVisible();
+    }
+  });
+
   test("título da página reflete cidade e tipo", async ({ page }) => {
     await page.goto("/imoveis?cidade=Sorocaba&tipo=casa");
     await expect(page).toHaveTitle(/Casas à venda em Sorocaba/);

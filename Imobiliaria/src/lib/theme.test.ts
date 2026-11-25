@@ -1,6 +1,28 @@
 import { describe, expect, test } from "vitest";
 import { brandCssVars, contrastRatio, DEFAULT_PRIMARY, DEFAULT_SECONDARY } from "./theme";
 
+describe("cores da marca usadas como TEXTO sobre fundo claro (revisão final)", () => {
+  const PAGE_BG = "#f7f7f5";
+
+  test("primária escura é usada como está no texto", () => {
+    expect(brandCssVars({ primary_color: "#1F5F4A", secondary_color: null })["--brand-text"]).toBe("#1f5f4a");
+  });
+
+  test("primária clara é escurecida até ficar legível no fundo da página", () => {
+    const v = brandCssVars({ primary_color: "#f2c200", secondary_color: "#ffe066" });
+    expect(v["--brand-text"]).toMatch(/^#[0-9a-f]{6}$/);
+    expect(v["--brand-secondary-text"]).toMatch(/^#[0-9a-f]{6}$/);
+    expect(v["--brand-text"]).not.toBe("#f2c200");
+    expect(contrastRatio(v["--brand-text"], PAGE_BG)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(v["--brand-secondary-text"], PAGE_BG)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test("selo com fundo na cor secundária ganha texto de contraste adequado", () => {
+    expect(brandCssVars({ primary_color: null, secondary_color: "#5B3F8C" })["--brand-secondary-contrast"]).toBe("#ffffff");
+    expect(brandCssVars({ primary_color: null, secondary_color: "#ffe066" })["--brand-secondary-contrast"]).toBe("#111111");
+  });
+});
+
 describe("brandCssVars", () => {
   test("cor hex válida vira a variável", () => {
     const v = brandCssVars({ primary_color: "#123456", secondary_color: "#abcdef" });

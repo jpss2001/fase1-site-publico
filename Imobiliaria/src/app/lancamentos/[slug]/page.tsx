@@ -41,7 +41,7 @@ async function DevelopmentDetails({ params }: Pick<PageProps<"/lancamentos/[slug
   return (
     <>
       <nav aria-label="Trilha" className="text-sm text-ink-muted">
-        <Link href="/lancamentos" className="hover:text-brand">
+        <Link href="/lancamentos" className="hover:text-brand-text">
           Lançamentos
         </Link>
         {" › "}
@@ -56,13 +56,13 @@ async function DevelopmentDetails({ params }: Pick<PageProps<"/lancamentos/[slug
           className="aspect-[16/10] h-full w-full object-cover"
         />
         <div className="p-6 lg:py-8 lg:pr-8 lg:pl-0">
-          <span className="inline-block rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-white">
+          <span className="inline-block rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-brand-secondary-contrast">
             {KIND_LABEL[d.kind]}
           </span>
           <h1 className="mt-3 text-2xl font-bold sm:text-3xl">{d.name}</h1>
           {place && <p className="mt-1 text-ink-muted">{place}</p>}
           {delivery && (
-            <p className="mt-4 font-semibold text-brand">Entrega prevista: {delivery}</p>
+            <p className="mt-4 font-semibold text-brand-text">Entrega prevista: {delivery}</p>
           )}
           {d.description && <p className="mt-4 whitespace-pre-line leading-relaxed">{d.description}</p>}
         </div>

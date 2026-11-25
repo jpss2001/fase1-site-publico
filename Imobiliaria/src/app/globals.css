@@ -4,12 +4,21 @@
  * Identidade visual padrão do modelo: docs/superpowers/specs/2026-11-25-identidade-visual.md
  * As variáveis --brand-* são sobrescritas no <html> com as cores da agência (src/lib/theme.ts).
  * Só tema claro.
+ *
+ * Qual classe usar:
+ *   bg-brand / text-brand-contrast             → fundo na cor da marca + texto legível sobre ele
+ *   text-brand-text                            → cor da marca como TEXTO sobre fundo claro (preço, link)
+ *   bg-brand-secondary / text-brand-secondary-contrast → selos
+ *   text-brand-secondary-text                  → cor secundária como texto sobre fundo claro
  */
 :root {
   color-scheme: light;
   --brand-primary: #1f5f4a;
   --brand-secondary: #5b3f8c;
   --brand-primary-contrast: #ffffff;
+  --brand-secondary-contrast: #ffffff;
+  --brand-text: #1f5f4a;
+  --brand-secondary-text: #5b3f8c;
 
   --page: #f7f7f5;
   --surface: #ffffff;
@@ -22,6 +31,9 @@
   --color-brand: var(--brand-primary);
   --color-brand-secondary: var(--brand-secondary);
   --color-brand-contrast: var(--brand-primary-contrast);
+  --color-brand-secondary-contrast: var(--brand-secondary-contrast);
+  --color-brand-text: var(--brand-text);
+  --color-brand-secondary-text: var(--brand-secondary-text);
   --color-page: var(--page);
   --color-surface: var(--surface);
   --color-ink: var(--ink);

@@ -39,6 +39,14 @@ describe("PropertyCard", () => {
     expect(screen.getByText("Cambuí, Campinas")).toBeInTheDocument();
   });
 
+  test("link do card tem foco visível para teclado (WCAG 2.4.7)", () => {
+    // Revisão final: o link esticado tinha `focus:outline-none` e nenhum estilo substituto.
+    render(<PropertyCard property={base} />);
+    const link = screen.getByRole("link");
+    expect(link.className).not.toMatch(/(^|\s)focus:outline-none/);
+    expect(link.className).toMatch(/focus-visible:/);
+  });
+
   test("terreno não mostra quartos/banheiros/vagas zerados", () => {
     render(
       <PropertyCard

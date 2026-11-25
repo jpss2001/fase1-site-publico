@@ -70,11 +70,11 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
   return (
     <>
       <nav aria-label="Trilha" className="text-sm text-ink-muted">
-        <Link href="/imoveis" className="hover:text-brand">
+        <Link href="/imoveis" className="hover:text-brand-text">
           Imóveis
         </Link>
         {" › "}
-        <Link href={cityHref} className="hover:text-brand">
+        <Link href={cityHref} className="hover:text-brand-text">
           {p.city}
         </Link>
         {" › "}
@@ -120,7 +120,7 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
         <aside className="lg:sticky lg:top-6 lg:self-start">
           <div className="rounded-card border border-line bg-surface p-5">
             {p.status !== "pronto" && (
-              <span className="inline-block rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-white">
+              <span className="inline-block rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-brand-secondary-contrast">
                 {PROPERTY_STATUS_LABEL[p.status]}
               </span>
             )}
@@ -128,14 +128,14 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
             <p className="mt-1 text-sm text-ink-muted">
               {p.neighborhood}, {p.city}
             </p>
-            <p data-testid="detail-price" className="mt-4 text-3xl font-bold text-brand">
+            <p data-testid="detail-price" className="mt-4 text-3xl font-bold text-brand-text">
               {formatBRL(p.price)}
             </p>
 
             {p.development && (
               <Link
                 href={`/lancamentos/${p.development.slug}`}
-                className="mt-3 block text-sm font-semibold text-brand-secondary hover:underline"
+                className="mt-3 block text-sm font-semibold text-brand-secondary-text hover:underline"
               >
                 Ver empreendimento {p.development.name} ›
               </Link>
@@ -157,7 +157,7 @@ async function PropertyDetails({ params }: Pick<PageProps<"/imoveis/[slug]">, "p
               {tel && (
                 <a
                   href={tel}
-                  className="rounded-control border border-brand px-4 py-3 text-center font-semibold text-brand hover:bg-brand hover:text-brand-contrast"
+                  className="rounded-control border border-brand px-4 py-3 text-center font-semibold text-brand-text hover:bg-brand hover:text-brand-contrast"
                 >
                   Ligar: {agency.phone}
                 </a>

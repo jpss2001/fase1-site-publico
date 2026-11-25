@@ -198,7 +198,7 @@ export function SearchFilters({ filters, cities }: Props) {
       >
         Aplicar filtros
       </button>
-      <Link href="/imoveis" className="text-center text-sm text-brand hover:underline">
+      <Link href="/imoveis" className="text-center text-sm text-brand-text hover:underline">
         Limpar filtros
       </Link>
     </form>

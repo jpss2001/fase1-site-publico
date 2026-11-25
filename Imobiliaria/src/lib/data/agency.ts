@@ -34,6 +34,14 @@ export const getAgency = cache(async (): Promise<Agency> => {
     .maybeSingle();
   if (error) throw error;
   if (!data) {
+    // Em produção, falhar alto: um AGENCY_SLUG errado publicaria um site vazio e sem marca,
+    // e o build (que pré-renderiza as páginas) para com esta mensagem.
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        `AGENCY_SLUG="${slug}" não existe na tabela agencies. Cadastre a imobiliária ou corrija a variável.`,
+      );
+    }
+    // Em desenvolvimento/testes, segue com uma configuração neutra para não travar o trabalho.
     console.warn(`Agência "${slug}" não encontrada em agencies; usando configuração neutra.`);
     return { ...DEFAULT_AGENCY, slug };
   }

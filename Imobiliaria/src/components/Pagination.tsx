@@ -21,7 +21,7 @@ function pageWindow(current: number, total: number): (number | "…")[] {
 export function Pagination({ filters, totalPaginas }: { filters: PropertyFilters; totalPaginas: number }) {
   if (totalPaginas <= 1 || filters.pagina > totalPaginas) return null;
   const current = filters.pagina;
-  const linkClass = "rounded-control border border-line bg-surface px-3 py-1.5 hover:border-brand hover:text-brand";
+  const linkClass = "rounded-control border border-line bg-surface px-3 py-1.5 hover:border-brand hover:text-brand-text";
 
   return (
     <nav aria-label="Paginação" className="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm">

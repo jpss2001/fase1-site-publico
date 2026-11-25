@@ -20,13 +20,13 @@ export function DevelopmentCard({ development: d }: { development: DevelopmentSu
           loading="lazy"
           className="h-full w-full object-cover"
         />
-        <span className="absolute left-3 top-3 rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-white">
+        <span className="absolute left-3 top-3 rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-brand-secondary-contrast">
           {KIND_LABEL[d.kind]}
         </span>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-4">
         <h3 className="text-lg font-semibold">
-          <Link href={`/lancamentos/${d.slug}`} className="after:absolute after:inset-0">
+          <Link href={`/lancamentos/${d.slug}`} className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-brand">
             {d.name}
           </Link>
         </h3>

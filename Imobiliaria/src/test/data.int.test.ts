@@ -119,6 +119,36 @@ describe("getPropertyBySlug", () => {
   });
 });
 
+describe("getAgency com AGENCY_SLUG inexistente (revisão final)", () => {
+  const env = process.env as Record<string, string | undefined>;
+  const original = { slug: env.AGENCY_SLUG, nodeEnv: env.NODE_ENV };
+  const restore = () => {
+    env.AGENCY_SLUG = original.slug;
+    env.NODE_ENV = original.nodeEnv;
+  };
+
+  test("em desenvolvimento usa a agência neutra", async () => {
+    env.AGENCY_SLUG = "slug-que-nao-existe";
+    env.NODE_ENV = "development";
+    try {
+      const a = await getAgency();
+      expect(a.name).toBe("Imobiliária");
+    } finally {
+      restore();
+    }
+  });
+
+  test("em produção falha com mensagem clara (evita publicar site vazio)", async () => {
+    env.AGENCY_SLUG = "slug-que-nao-existe";
+    env.NODE_ENV = "production";
+    try {
+      await expect(getAgency()).rejects.toThrow(/AGENCY_SLUG.*slug-que-nao-existe/);
+    } finally {
+      restore();
+    }
+  });
+});
+
 describe("isPublishedSlug (usado pelo proxy para responder 404)", () => {
   test("imóvel publicado → true; não publicado/inexistente → false", async () => {
     expect(await isPublishedSlug("property", publishedSlug)).toBe(true);

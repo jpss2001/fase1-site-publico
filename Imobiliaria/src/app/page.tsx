@@ -44,7 +44,7 @@ export default async function HomePage() {
         <section data-testid="featured" className="mx-auto max-w-[1200px] px-4 pt-14">
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-2xl font-bold">Imóveis em destaque</h2>
-            <Link href="/imoveis" className="text-sm font-semibold text-brand hover:underline">
+            <Link href="/imoveis" className="text-sm font-semibold text-brand-text hover:underline">
               Ver todos os imóveis
             </Link>
           </div>
@@ -60,7 +60,7 @@ export default async function HomePage() {
         <section data-testid="developments" className="mx-auto max-w-[1200px] px-4 pt-14">
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-2xl font-bold">Lançamentos</h2>
-            <Link href="/lancamentos" className="text-sm font-semibold text-brand hover:underline">
+            <Link href="/lancamentos" className="text-sm font-semibold text-brand-text hover:underline">
               Ver lançamentos
             </Link>
           </div>
