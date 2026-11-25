@@ -1,3 +1,8 @@
+/**
+ * Paginação da busca: Anterior · 1 … 4 5 [6] 7 8 … 20 · Próxima.
+ * Cada link é a URL atual com outra página (filtros preservados). Some quando há 1 página ou
+ * quando a página pedida não existe (aí aparece o estado vazio).
+ */
 import Link from "next/link";
 import { filtersToQuery, type PropertyFilters } from "@/lib/search/filters";
 

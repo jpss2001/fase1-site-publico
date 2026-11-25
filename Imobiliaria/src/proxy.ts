@@ -1,3 +1,7 @@
+/**
+ * Proxy (antigo "middleware") do Next: roda antes de cada requisição das páginas de
+ * detalhe de imóvel e de empreendimento.
+ */
 import { NextResponse, type NextRequest } from "next/server";
 import { isPublishedSlug } from "@/lib/data/slugs";
 

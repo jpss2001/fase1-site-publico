@@ -1,3 +1,7 @@
+/**
+ * Card de empreendimento (lançamento): imagem, tipo, local, entrega prevista e
+ * quantidade de unidades. O card inteiro é clicável (link "esticado" com ::after).
+ */
 import Link from "next/link";
 import type { DevelopmentSummary } from "@/lib/data/developments";
 import { formatMonthYear } from "@/lib/format";

@@ -1,3 +1,9 @@
+/**
+ * Configuração dos testes E2E (Playwright).
+ * Faz o build de produção e sobe o site na porta 3100 antes dos testes; lê o .env.local para
+ * que os testes acessem o mesmo Supabase local. Um worker só: os testes alteram dados
+ * compartilhados (agência) e não podem rodar em paralelo.
+ */
 import { defineConfig, devices } from "@playwright/test";
 import { config } from "dotenv";
 

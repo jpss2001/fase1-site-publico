@@ -1,3 +1,8 @@
+/**
+ * E2E da página do imóvel: dados, galeria, mapa aproximado, WhatsApp com o título,
+ * placeholder sem fotos, 404 real para não publicado/inexistente, link do empreendimento.
+ * Requisitos: RF-08 a RF-11, RNF-02. Caso de uso: UC-04.
+ */
 import { expect, test } from "@playwright/test";
 import { admin, AGENCY_SLUG } from "./fixtures";
 

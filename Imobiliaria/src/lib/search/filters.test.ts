@@ -1,3 +1,7 @@
+/**
+ * Testes da validação dos filtros da URL: inválidos, invertidos, repetidos,
+ * absurdos (overflow no Postgres) e ida-e-volta URL ↔ filtros.
+ */
 import { describe, expect, test } from "vitest";
 import { filtersToQuery, parseFilters } from "./filters";
 

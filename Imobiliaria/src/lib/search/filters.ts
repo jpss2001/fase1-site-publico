@@ -1,3 +1,9 @@
+/**
+ * Filtros da busca: leitura e validação dos parâmetros da URL (parseFilters) e o
+ * caminho inverso, filtros → query string (filtersToQuery).
+ * Regra de ouro: qualquer valor inválido é ignorado — a busca nunca dá erro por causa da URL.
+ * Nomes dos parâmetros são fixos (contrato público, aparecem em links compartilhados).
+ */
 import {
   PROPERTY_STATUSES,
   PROPERTY_TYPES,

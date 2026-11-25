@@ -1,3 +1,6 @@
+/**
+ * Mensagens de "não encontrado" reutilizadas pelas páginas 404.
+ */
 import Link from "next/link";
 
 export function NotFoundMessage({

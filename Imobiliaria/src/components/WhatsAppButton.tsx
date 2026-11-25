@@ -1,3 +1,7 @@
+/**
+ * Botão flutuante de WhatsApp presente em todas as páginas. Não aparece se a
+ * agência não tiver WhatsApp configurado.
+ */
 import { whatsappLink } from "@/lib/contact";
 import { WhatsAppIcon } from "@/components/Icons";
 

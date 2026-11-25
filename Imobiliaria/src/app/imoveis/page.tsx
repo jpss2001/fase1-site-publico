@@ -1,3 +1,9 @@
+/**
+ * Busca de imóveis (/imoveis). Os filtros vivem SÓ na URL (link compartilhável):
+ * searchParams → parseFilters (valida tudo) → searchPropertiesCached → cards + paginação.
+ * O conteúdo depende da URL, então fica dentro de <Suspense> (exigência do Cache Components).
+ * Requisitos: RF-03 a RF-07. Caso de uso: UC-03.
+ */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";

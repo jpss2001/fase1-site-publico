@@ -1,3 +1,10 @@
+/**
+ * Configuração do Vitest. Dois modos, escolhidos pela variável VITEST_INT:
+ * - unitário (padrão): ambiente jsdom, arquivos *.test.ts(x), sem banco.
+ * - integração (VITEST_INT=1): ambiente node, arquivos *.int.test.ts, Supabase local, um
+ *   arquivo por vez (compartilham o banco).
+ * Rode sempre pelos scripts npm (passam por scripts/vitest.mjs — correção para Windows).
+ */
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "node:path";

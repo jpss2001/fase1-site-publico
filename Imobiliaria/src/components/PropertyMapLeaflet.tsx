@@ -1,3 +1,7 @@
+/**
+ * Implementação do mapa com Leaflet + OpenStreetMap. Mostra um círculo de ~250 m
+ * (área aproximada), nunca um marcador no ponto exato.
+ */
 "use client";
 
 import "leaflet/dist/leaflet.css";

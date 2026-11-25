@@ -1,3 +1,8 @@
+/**
+ * Montagem do sitemap: páginas fixas + imóveis e lançamentos publicados, com URL
+ * absoluta a partir de NEXT_PUBLIC_SITE_URL. Pagina a consulta para passar do limite de
+ * 1000 linhas do PostgREST.
+ */
 import type { MetadataRoute } from "next";
 import { createServerClient } from "@/lib/supabase/server";
 import { getAgency } from "@/lib/data/agency";

@@ -8,9 +8,8 @@ no código.
 Stack: Next.js 16 (App Router, Cache Components) · Supabase (Postgres + RLS, Storage) ·
 Tailwind CSS 4 · Vitest · Playwright · Leaflet/OpenStreetMap.
 
-Documentos: [spec](docs/superpowers/specs/2026-11-25-imobiliaria-design.md) ·
-[plano da fase 1](docs/superpowers/plans/2026-11-25-fase1-site-publico.md) ·
-[identidade visual](docs/superpowers/specs/2026-11-25-identidade-visual.md)
+**Documentação completa:** [docs/](docs/README.md) — requisitos, casos de uso, arquitetura,
+testes e histórico de correções, guia de manutenção.
 
 ## Pré-requisitos
 
@@ -41,8 +40,10 @@ npm run dev                 # http://localhost:3000
 
 ### Editar dados e cache
 
-Na fase 1 o catálogo é editado pelo Supabase Studio (local: http://127.0.0.1:54323). As páginas
-ficam em cache por até ~1 minuto. Para ver a mudança na hora:
+Na fase 1 o catálogo é editado pelo Supabase Studio (local: http://127.0.0.1:54323). Sem
+nenhuma ação, as mudanças aparecem em até ~1 minuto nas páginas e em até ~1 hora no
+`sitemap.xml` (quem já está navegando pode ver a versão anterior por alguns minutos). Para ver
+a mudança na hora:
 
 ```bash
 curl -X POST "$NEXT_PUBLIC_SITE_URL/api/revalidate" -H "x-revalidate-secret: $REVALIDATE_SECRET"

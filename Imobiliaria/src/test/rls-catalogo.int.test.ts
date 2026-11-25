@@ -1,3 +1,8 @@
+/**
+ * Testes de integração da segurança no banco (RLS): o visitante (chave anon) só lê
+ * o que está publicado e não consegue inserir, alterar nem apagar nada.
+ * Cria a própria agência de teste (slugs rls-test-*) e apaga tudo no final.
+ */
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createServerClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";

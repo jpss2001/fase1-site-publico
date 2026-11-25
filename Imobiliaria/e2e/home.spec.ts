@@ -1,3 +1,8 @@
+/**
+ * E2E da home: nome da agência, destaques, lançamentos, busca rápida,
+ * botão de WhatsApp (some sem número) e logo (nome em texto quando não há logo).
+ * Requisitos: RF-01, RF-02, RF-14, RF-15. Casos de uso: UC-01, UC-02.
+ */
 import { expect, test } from "@playwright/test";
 import { patchAgency } from "./fixtures";
 

@@ -1,3 +1,6 @@
+/**
+ * 404 genérico do site (qualquer endereço que não existe).
+ */
 import { NotFoundMessage } from "@/components/NotFoundMessage";
 
 export default function NotFound() {

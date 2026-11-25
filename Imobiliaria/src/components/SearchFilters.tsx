@@ -1,3 +1,9 @@
+/**
+ * Formulário completo de filtros da página /imoveis (Client Component).
+ * O estado do formulário é só um rascunho: "Aplicar filtros" monta a URL com filtersToQuery e
+ * navega. A página remonta este componente quando a URL muda (prop key), então o formulário
+ * sempre reflete a URL atual.
+ */
 "use client";
 
 import Link from "next/link";
@@ -36,6 +42,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 export function SearchFilters({ filters, cities }: Props) {
   const router = useRouter();
   const id = useId();
+  // Rascunho do formulário, iniciado a partir da URL. Tudo como texto (valor dos <input>).
   const [v, setV] = useState({
     cidade: str(filters.cidade),
     bairro: str(filters.bairro),
@@ -49,6 +56,7 @@ export function SearchFilters({ filters, cities }: Props) {
     areaMin: str(filters.areaMin),
     areaMax: str(filters.areaMax),
   });
+  // Gera o onChange de cada campo. Trocar a cidade limpa o bairro (bairro depende da cidade).
   const set = (key: keyof typeof v) => (e: { target: { value: string } }) =>
     setV((old) => ({ ...old, [key]: e.target.value, ...(key === "cidade" ? { bairro: "" } : {}) }));
 
@@ -58,12 +66,15 @@ export function SearchFilters({ filters, cities }: Props) {
     : [...cities, { city: v.cidade, neighborhoods: v.bairro ? [v.bairro] : [] }];
   const neighborhoods = cityList.find((c) => c.city === v.cidade)?.neighborhoods ?? [];
 
+  // Aplicar: passa o rascunho pela mesma validação da página (parseFilters), volta para a
+  // página 1 (pagina é omitida) e mantém a ordenação atual.
   function submit(e: FormEvent) {
     e.preventDefault();
     const q = filtersToQuery(parseFilters({ ...v, ordem: filters.ordem }));
     router.push(q ? `/imoveis?${q}` : "/imoveis");
   }
 
+  // Opções "no mínimo" para quartos/banheiros/vagas: "–" (qualquer), 1+, 2+, 3+, 4+.
   const minOptions = (label: string) => (
     <>
       <option value="">{label}</option>

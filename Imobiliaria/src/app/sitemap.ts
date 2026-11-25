@@ -1,3 +1,7 @@
+/**
+ * sitemap.xml: casca do Next em volta de buildSitemap() (src/lib/seo/sitemap.ts),
+ * cacheada por 1 hora (ou até POST /api/revalidate). Requisito: RF-16.
+ */
 import type { MetadataRoute } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 import { buildSitemap } from "@/lib/seo/sitemap";

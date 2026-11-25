@@ -1,3 +1,6 @@
+/**
+ * Checagem leve de existência de slug publicado, usada pelo src/proxy.ts.
+ */
 import { createServerClient } from "@/lib/supabase/server";
 import { agencySlug } from "@/lib/data/agency";
 

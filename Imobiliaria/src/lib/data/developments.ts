@@ -1,3 +1,7 @@
+/**
+ * Camada de dados dos empreendimentos (lançamentos). Funções puras (sem cache do
+ * Next) para serem testáveis; as páginas usam as versões de src/lib/data/cached.ts.
+ */
 import { createServerClient } from "@/lib/supabase/server";
 import { getAgency } from "@/lib/data/agency";
 import { coverUrl } from "@/lib/data/photos";

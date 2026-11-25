@@ -1,3 +1,6 @@
+/**
+ * Testes de formatação pt-BR (R$, m², mês/ano).
+ */
 import { expect, test } from "vitest";
 import { formatArea, formatBRL, formatMonthYear } from "./format";
 

@@ -1,3 +1,6 @@
+/**
+ * Testes do sitemap: inclui publicados, exclui não publicados, URLs absolutas.
+ */
 import { beforeAll, describe, expect, test } from "vitest";
 import { buildSitemap } from "@/lib/seo/sitemap";
 import { createAdminClient } from "@/lib/supabase/admin";

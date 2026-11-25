@@ -1,3 +1,9 @@
+/**
+ * Camada de dados do catálogo de imóveis: busca paginada com filtros, detalhe por
+ * slug, destaques e cidades/bairros. Sempre filtra pela agência desta instalação e só por
+ * imóveis publicados (a RLS do banco garante o mesmo, como segunda barreira).
+ * Funções puras (sem cache do Next); as páginas usam as versões de src/lib/data/cached.ts.
+ */
 import { createServerClient } from "@/lib/supabase/server";
 import { getAgency } from "@/lib/data/agency";
 import { coverUrl, photoUrl, sortPhotos } from "@/lib/data/photos";
@@ -7,6 +13,7 @@ import type { PropertyStatus, PropertyType } from "@/lib/types";
 
 type PropertyRow = Database["public"]["Tables"]["properties"]["Row"];
 
+/** Dados mínimos para desenhar um card de imóvel (listas: home, busca, empreendimento). */
 export type PropertyCard = {
   slug: string;
   title: string;
@@ -22,6 +29,10 @@ export type PropertyCard = {
   coverUrl: string | null;
 };
 
+/**
+ * Imóvel completo para a página de detalhe. `price`/`area_m2` são convertidos para number
+ * (o Postgres devolve numeric como string) e as fotos já vêm com URL pública e em ordem.
+ */
 export type PropertyDetail = Omit<PropertyRow, "price" | "area_m2"> & {
   price: number;
   area_m2: number | null;
@@ -36,6 +47,10 @@ export type SearchResult = {
   totalPaginas: number;
 };
 
+/**
+ * Colunas lidas para os cards. `property_photos(...)` é um "embed" do PostgREST: traz as
+ * fotos de cada imóvel na mesma consulta (a RLS já esconde fotos de imóvel não publicado).
+ */
 export const CARD_SELECT =
   "slug, title, type, status, price, city, neighborhood, bedrooms, bathrooms, parking_spots, area_m2, property_photos(storage_path, position)";
 
@@ -45,6 +60,7 @@ export type CardRow = Pick<
   | "bedrooms" | "bathrooms" | "parking_spots" | "area_m2"
 > & { property_photos: { storage_path: string; position: number }[] };
 
+/** Converte a linha do banco no formato do card (números e URL da capa). */
 export function toCard(row: CardRow): PropertyCard {
   return {
     slug: row.slug,
@@ -62,6 +78,7 @@ export function toCard(row: CardRow): PropertyCard {
   };
 }
 
+/** Como cada opção de "Ordenar por" vira ORDER BY no banco. */
 const ORDER: Record<
   PropertyFilters["ordem"],
   { column: "created_at" | "price" | "area_m2"; ascending: boolean }
@@ -79,7 +96,13 @@ interface Filterable<Q> {
   lte(column: string, value: unknown): Q;
 }
 
+/**
+ * Aplica os filtros (já validados por parseFilters) à consulta. Usada duas vezes — na
+ * busca e na contagem — para que as duas nunca divirjam.
+ * Quartos/banheiros/vagas são "no mínimo" (gte): "3 quartos" mostra 3, 4, 5…
+ */
 function applyFilters<Q extends Filterable<Q>>(q: Q, agencyId: string, f: PropertyFilters): Q {
+  // Sempre: só a agência desta instalação e só publicados (a RLS repete esta regra no banco).
   q = q.eq("agency_id", agencyId).eq("published", true);
   if (f.cidade) q = q.eq("city", f.cidade);
   if (f.bairro) q = q.eq("neighborhood", f.bairro);
@@ -95,11 +118,15 @@ function applyFilters<Q extends Filterable<Q>>(q: Q, agencyId: string, f: Proper
   return q;
 }
 
-/** Busca paginada de imóveis publicados da agência desta instalação. */
+/**
+ * Busca paginada de imóveis publicados da agência desta instalação.
+ * Uma única consulta traz a página (12 itens) e o total (`count: "exact"`).
+ */
 export async function searchProperties(f: PropertyFilters): Promise<SearchResult> {
   const agency = await getAgency();
   const supabase = createServerClient();
   const order = ORDER[f.ordem];
+  // Página 1 → linhas 0..11, página 2 → 12..23, etc.
   const from = (f.pagina - 1) * PAGE_SIZE;
 
   const { data, count, error } = await applyFilters(
@@ -107,7 +134,10 @@ export async function searchProperties(f: PropertyFilters): Promise<SearchResult
     agency.id,
     f,
   )
+    // Imóveis sem área ficam no fim quando a ordem é por área.
     .order(order.column, { ascending: order.ascending, nullsFirst: false })
+    // Desempate pelo id: com preços iguais, a ordem fica estável entre páginas
+    // (sem isso um imóvel poderia aparecer em duas páginas ou em nenhuma).
     .order("id", { ascending: true })
     .range(from, from + PAGE_SIZE - 1);
 

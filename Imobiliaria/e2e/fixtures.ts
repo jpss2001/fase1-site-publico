@@ -1,3 +1,9 @@
+/**
+ * Utilitários compartilhados dos testes E2E (Playwright).
+ * - `admin`: cliente Supabase com a chave de serviço, para preparar/ler dados direto no banco.
+ * - `revalidate`: chama POST /api/revalidate para o site enxergar mudanças feitas no banco.
+ * - `patchAgency`: altera a agência durante um teste e devolve uma função que desfaz a mudança.
+ */
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "../src/lib/database.types";
 

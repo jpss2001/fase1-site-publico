@@ -1,3 +1,7 @@
+/**
+ * Galeria de fotos da página do imóvel (Client Component: troca a foto principal ao
+ * clicar na miniatura). Sem fotos, mostra a imagem padrão.
+ */
 "use client";
 
 import { useState } from "react";

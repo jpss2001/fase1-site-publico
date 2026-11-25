@@ -1,3 +1,8 @@
+/**
+ * Home (/): faixa de busca rápida sobre a foto do primeiro destaque, imóveis em
+ * destaque, lançamentos e bloco de contato. Seções sem dados simplesmente não aparecem.
+ * Requisitos: RF-01, RF-02. Caso de uso: UC-01.
+ */
 import Link from "next/link";
 import {
   getAgencyCached,

@@ -1,3 +1,10 @@
+/**
+ * Página do imóvel (/imoveis/<slug>): galeria, características, descrição,
+ * mapa aproximado (nunca o endereço exato), preço e contato (WhatsApp com o título do imóvel).
+ * Slug inexistente/não publicado é barrado antes, no src/proxy.ts (404 real); o notFound()
+ * daqui cobre só a corrida rara de despublicar entre a checagem e a renderização.
+ * Requisitos: RF-08 a RF-11. Caso de uso: UC-04.
+ */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

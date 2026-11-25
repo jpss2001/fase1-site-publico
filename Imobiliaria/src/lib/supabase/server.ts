@@ -1,3 +1,6 @@
+/**
+ * Cliente Supabase com a chave PÚBLICA (anon), para leituras do site público.
+ */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";
 

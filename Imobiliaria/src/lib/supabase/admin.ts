@@ -1,3 +1,6 @@
+/**
+ * Cliente Supabase com a chave de SERVIÇO (ignora a RLS). Só para código de servidor.
+ */
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/database.types";

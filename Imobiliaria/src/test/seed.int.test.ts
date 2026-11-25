@@ -1,3 +1,7 @@
+/**
+ * Testes do script de demonstração: idempotente (rodar 2x não duplica) e cobre os
+ * casos que a interface precisa exibir (não publicado, sem fotos, unidade de empreendimento).
+ */
 import { spawnSync } from "node:child_process";
 import { beforeAll, describe, expect, test } from "vitest";
 import { createAdminClient } from "@/lib/supabase/admin";

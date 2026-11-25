@@ -1,3 +1,6 @@
+/**
+ * Seletor "Ordenar por" da busca. Trocar a ordem volta para a página 1.
+ */
 "use client";
 
 import { useRouter } from "next/navigation";

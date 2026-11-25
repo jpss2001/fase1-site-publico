@@ -1,3 +1,7 @@
+/**
+ * Testes do tema da marca: cores inválidas, contraste WCAG do texto sobre a marca e
+ * da marca como texto sobre fundo claro.
+ */
 import { describe, expect, test } from "vitest";
 import { brandCssVars, contrastRatio, DEFAULT_PRIMARY, DEFAULT_SECONDARY } from "./theme";
 

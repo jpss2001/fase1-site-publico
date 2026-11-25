@@ -1,3 +1,7 @@
+/**
+ * Mapa da página do imóvel. Carrega o Leaflet só no navegador (ele usa window).
+ * Recebe coordenadas já aproximadas por approximateLocation().
+ */
 "use client";
 
 import dynamic from "next/dynamic";

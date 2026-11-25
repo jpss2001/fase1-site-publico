@@ -1,3 +1,7 @@
+/**
+ * Ícones SVG próprios (quartos, banheiro, vaga, área, WhatsApp). Decorativos:
+ * aria-hidden, o texto ao lado é que informa.
+ */
 import type { SVGProps } from "react";
 
 const base = {

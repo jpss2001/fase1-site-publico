@@ -1,3 +1,8 @@
+/**
+ * Card de imóvel usado na home, na busca e nos empreendimentos: foto (ou imagem
+ * padrão), selo de situação, preço, título, bairro/cidade e características não zeradas.
+ * O card inteiro é clicável (link "esticado" com ::after) e tem foco visível para teclado.
+ */
 import Link from "next/link";
 import type { PropertyCard as Card } from "@/lib/data/properties";
 import { formatArea, formatBRL } from "@/lib/format";

@@ -1,3 +1,7 @@
+/**
+ * Busca rápida da home (Client Component): cidade, bairro (depende da cidade), tipo
+ * e preço máximo. Ao enviar, navega para /imoveis com os filtros na URL.
+ */
 "use client";
 
 import { useRouter } from "next/navigation";

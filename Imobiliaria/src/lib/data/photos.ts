@@ -1,3 +1,7 @@
+/**
+ * Fotos dos imóveis: URL pública no bucket "property-photos", ordenação por posição
+ * e escolha da capa.
+ */
 import { createServerClient } from "@/lib/supabase/server";
 
 export const PHOTO_BUCKET = "property-photos";

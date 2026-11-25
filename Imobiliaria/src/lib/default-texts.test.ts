@@ -1,3 +1,6 @@
+/**
+ * Testes dos textos institucionais padrão e da troca de {nome}.
+ */
 import { describe, expect, test } from "vitest";
 import { institutionalText } from "./default-texts";
 

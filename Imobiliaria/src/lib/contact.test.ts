@@ -1,3 +1,6 @@
+/**
+ * Testes do link de WhatsApp (formatos de telefone brasileiros, DDD 55, mensagem).
+ */
 import { describe, expect, test } from "vitest";
 import { whatsappLink } from "./contact";
 

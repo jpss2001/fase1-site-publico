@@ -1,3 +1,7 @@
+/**
+ * Testes do card de imóvel: imagem padrão sem foto, preço formatado, link, foco
+ * visível e características zeradas ocultas.
+ */
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 import { PropertyCard } from "./PropertyCard";

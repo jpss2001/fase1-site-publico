@@ -1,3 +1,8 @@
+/**
+ * E2E de lançamentos: lista com tipo e entrega prevista, página do empreendimento
+ * só com unidades publicadas, 404 para inexistente/não publicado.
+ * Requisito: RF-12. Caso de uso: UC-05.
+ */
 import { expect, test } from "@playwright/test";
 import { admin, AGENCY_SLUG, revalidate } from "./fixtures";
 

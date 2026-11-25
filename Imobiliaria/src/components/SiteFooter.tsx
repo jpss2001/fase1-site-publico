@@ -1,3 +1,6 @@
+/**
+ * Rodapé: nome da agência, canais de contato configurados e links institucionais.
+ */
 import Link from "next/link";
 import type { Agency } from "@/lib/types";
 import { ContactList } from "@/components/ContactList";

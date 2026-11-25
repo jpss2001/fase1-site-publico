@@ -1,3 +1,7 @@
+/**
+ * Testes de integração da camada de dados contra o Supabase local com o seed:
+ * filtros, ordenação, paginação, página além da última, não publicados, agência, empreendimentos.
+ */
 import { beforeAll, describe, expect, test } from "vitest";
 import { parseFilters } from "@/lib/search/filters";
 import { listCities, listFeatured, getPropertyBySlug, searchProperties } from "@/lib/data/properties";

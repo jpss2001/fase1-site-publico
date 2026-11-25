@@ -1,3 +1,8 @@
+/**
+ * E2E das páginas institucionais (sobre, contato, privacidade, termos), canais de
+ * contato condicionais, links do rodapé, robots.txt e sitemap.xml.
+ * Requisitos: RF-13, RF-14, RF-16. Casos de uso: UC-06, UC-07.
+ */
 import { expect, test } from "@playwright/test";
 import { patchAgency } from "./fixtures";
 

@@ -1,3 +1,6 @@
+/**
+ * Página "Sobre nós": texto de agencies.about_text ou o modelo neutro. Requisito: RF-13.
+ */
 import type { Metadata } from "next";
 import { InstitutionalPage } from "@/components/InstitutionalPage";
 

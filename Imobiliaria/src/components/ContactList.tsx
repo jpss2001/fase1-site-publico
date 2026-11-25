@@ -1,3 +1,7 @@
+/**
+ * Lista de canais de contato da agência (telefone, WhatsApp, e-mail, endereço).
+ * Canal não configurado não aparece. Usada no rodapé, na home e na página de contato.
+ */
 import { telLink, whatsappLink } from "@/lib/contact";
 import type { Agency } from "@/lib/types";
 

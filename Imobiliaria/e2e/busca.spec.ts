@@ -1,3 +1,8 @@
+/**
+ * E2E da busca /imoveis: filtros na URL, recarregar mantém filtros, bairro dependente
+ * da cidade, ordenação, paginação, estado vazio e URLs inválidas/absurdas (nunca erro).
+ * Requisitos: RF-03 a RF-07, RNF-05. Casos de uso: UC-02, UC-03.
+ */
 import { expect, test, type Page } from "@playwright/test";
 
 const parsePrice = (s: string) => Number(s.replace(/[^\d,]/g, "").replace(",", "."));

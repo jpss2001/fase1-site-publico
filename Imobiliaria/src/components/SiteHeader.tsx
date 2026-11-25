@@ -1,3 +1,6 @@
+/**
+ * Cabeçalho: logo da agência (ou o nome em texto, se não houver logo) e menu principal.
+ */
 import Link from "next/link";
 import type { Agency } from "@/lib/types";
 

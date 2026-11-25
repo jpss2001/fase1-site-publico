@@ -1,3 +1,6 @@
+/**
+ * Formatação pt-BR: dinheiro (R$), área (m²) e mês/ano de entrega ("jun/2028").
+ */
 const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 const area = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 

@@ -1,3 +1,8 @@
+/**
+ * POST /api/revalidate — limpa o cache do site depois de editar dados no Supabase.
+ * Protegido pelo header x-revalidate-secret (= REVALIDATE_SECRET). Sem a variável definida,
+ * recusa tudo. Requisito: RNF-04.
+ */
 import { timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { CACHE_TAGS } from "@/lib/data/cached";

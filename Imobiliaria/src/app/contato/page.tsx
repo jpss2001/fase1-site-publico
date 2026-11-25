@@ -1,3 +1,7 @@
+/**
+ * Página de contato: mostra só os canais configurados na agência (telefone,
+ * WhatsApp, e-mail, endereço). Requisito: RF-14. Caso de uso: UC-06.
+ */
 import type { Metadata } from "next";
 import { getAgencyCached } from "@/lib/data/cached";
 import { whatsappLink } from "@/lib/contact";

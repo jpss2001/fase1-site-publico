@@ -1,3 +1,7 @@
+/**
+ * Tipos do domínio derivados do banco (database.types.ts, gerado) e rótulos em pt-BR
+ * de tipos e situações de imóvel.
+ */
 import type { Database } from "@/lib/database.types";
 
 export type PropertyType = Database["public"]["Enums"]["property_type"];

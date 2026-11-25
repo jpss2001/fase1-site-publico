@@ -1,3 +1,8 @@
+/**
+ * Layout raiz: aplica a fonte, as cores da marca (variáveis CSS no <html>) e monta
+ * cabeçalho, rodapé e botão flutuante de WhatsApp em todas as páginas.
+ * A agência vem de getAgencyCached() — nada de nome/cor fixo no código.
+ */
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import { Inter } from "next/font/google";

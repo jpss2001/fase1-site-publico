@@ -1,3 +1,8 @@
+/**
+ * Página do empreendimento (/lancamentos/<slug>): dados do empreendimento e as
+ * unidades publicadas (cada unidade é um imóvel do catálogo). Sem dados de compradores.
+ * 404 real via src/proxy.ts. Requisito: RF-12. Caso de uso: UC-05.
+ */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";

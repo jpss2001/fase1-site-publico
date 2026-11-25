@@ -1,3 +1,7 @@
+/**
+ * Lista de lançamentos (/lancamentos): empreendimentos publicados com tipo,
+ * previsão de entrega e número de unidades disponíveis. Requisito: RF-12. Caso de uso: UC-05.
+ */
 import type { Metadata } from "next";
 import { listDevelopmentsCached } from "@/lib/data/cached";
 import { DevelopmentCard } from "@/components/DevelopmentCard";

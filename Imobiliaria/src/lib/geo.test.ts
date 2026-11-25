@@ -1,3 +1,6 @@
+/**
+ * Testes da localização aproximada do mapa (privacidade do endereço).
+ */
 import { expect, test } from "vitest";
 import { approximateLocation } from "./geo";
 

@@ -1,3 +1,7 @@
+/**
+ * Página institucional genérica (sobre/privacidade/termos): busca o texto da agência
+ * (ou o modelo padrão) e renderiza em parágrafos.
+ */
 import { getAgencyCached } from "@/lib/data/cached";
 import { institutionalText, paragraphs, type InstitutionalKind } from "@/lib/default-texts";
 

@@ -1,3 +1,7 @@
+/**
+ * Leitura da configuração da imobiliária desta instalação (linha de `agencies`
+ * cujo slug = AGENCY_SLUG). Tudo que é marca/contato/texto institucional sai daqui.
+ */
 import { cache } from "react";
 import { createServerClient } from "@/lib/supabase/server";
 import type { Agency } from "@/lib/types";

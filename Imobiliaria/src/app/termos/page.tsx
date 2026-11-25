@@ -1,3 +1,6 @@
+/**
+ * Termos de uso: agencies.terms_text ou o modelo neutro. Requisito: RF-13.
+ */
 import type { Metadata } from "next";
 import { InstitutionalPage } from "@/components/InstitutionalPage";
 
