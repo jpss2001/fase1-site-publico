@@ -1,26 +1,40 @@
 @import "tailwindcss";
 
+/*
+ * Identidade visual padrão do modelo: docs/superpowers/specs/2026-11-25-identidade-visual.md
+ * As variáveis --brand-* são sobrescritas no <html> com as cores da agência (src/lib/theme.ts).
+ * Só tema claro.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --brand-primary: #1f5f4a;
+  --brand-secondary: #5b3f8c;
+  --brand-primary-contrast: #ffffff;
+
+  --page: #f7f7f5;
+  --surface: #ffffff;
+  --ink: #1c1c1c;
+  --ink-muted: #5f6368;
+  --line: #e3e3df;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-brand: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-contrast: var(--brand-primary-contrast);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 8px;
+  --radius-control: 6px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--page);
+  color: var(--ink);
 }

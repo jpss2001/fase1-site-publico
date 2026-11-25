@@ -1,0 +1,42 @@
+import { describe, expect, test } from "vitest";
+import { brandCssVars, contrastRatio, DEFAULT_PRIMARY, DEFAULT_SECONDARY } from "./theme";
+
+describe("brandCssVars", () => {
+  test("cor hex válida vira a variável", () => {
+    const v = brandCssVars({ primary_color: "#123456", secondary_color: "#abcdef" });
+    expect(v["--brand-primary"]).toBe("#123456");
+    expect(v["--brand-secondary"]).toBe("#abcdef");
+  });
+
+  test("hex curto é aceito e expandido", () => {
+    expect(brandCssVars({ primary_color: "#fff", secondary_color: null })["--brand-primary"]).toBe("#ffffff");
+  });
+
+  test("valor inválido ou nulo cai no padrão do modelo", () => {
+    const v = brandCssVars({ primary_color: "azul", secondary_color: null });
+    expect(v["--brand-primary"]).toBe(DEFAULT_PRIMARY);
+    expect(v["--brand-secondary"]).toBe(DEFAULT_SECONDARY);
+    expect(brandCssVars({ primary_color: "#12345g", secondary_color: "red; }" })["--brand-secondary"]).toBe(
+      DEFAULT_SECONDARY,
+    );
+  });
+
+  test("contraste: texto branco sobre cor escura, quase preto sobre cor clara", () => {
+    expect(brandCssVars({ primary_color: "#1F5F4A", secondary_color: null })["--brand-primary-contrast"]).toBe("#ffffff");
+    expect(brandCssVars({ primary_color: "#F5E663", secondary_color: null })["--brand-primary-contrast"]).toBe("#111111");
+  });
+
+  test("escolhe a opção de maior contraste (cinza médio não atinge 4.5 com nenhuma)", () => {
+    const c = "#777777";
+    const chosen = brandCssVars({ primary_color: c, secondary_color: null })["--brand-primary-contrast"];
+    const other = chosen === "#ffffff" ? "#111111" : "#ffffff";
+    expect(contrastRatio(c, chosen)).toBeGreaterThanOrEqual(contrastRatio(c, other));
+  });
+
+  test("cores de marca típicas atingem WCAG ≥ 4.5", () => {
+    for (const c of ["#000000", "#1F5F4A", "#5B3F8C", "#808080", "#C9A227", "#F5E663", "#ffffff"]) {
+      const contrast = brandCssVars({ primary_color: c, secondary_color: null })["--brand-primary-contrast"];
+      expect(contrastRatio(c, contrast)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
