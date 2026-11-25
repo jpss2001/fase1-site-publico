@@ -1,0 +1,45 @@
+import Link from "next/link";
+import type { DevelopmentSummary } from "@/lib/data/developments";
+import { formatMonthYear } from "@/lib/format";
+import { PLACEHOLDER_IMAGE } from "@/components/PropertyCard";
+
+const KIND_LABEL = { residencial: "Residencial", comercial: "Comercial" } as const;
+
+export function DevelopmentCard({ development: d }: { development: DevelopmentSummary }) {
+  const delivery = formatMonthYear(d.expected_delivery);
+  return (
+    <article
+      data-testid="development-card"
+      className="relative flex flex-col overflow-hidden rounded-card border border-line bg-surface transition-shadow hover:shadow-md"
+    >
+      <div className="relative aspect-[16/9] bg-page">
+        {/* eslint-disable-next-line @next/next/no-img-element -- URLs do Storage variam por instalação */}
+        <img
+          src={d.coverUrl ?? PLACEHOLDER_IMAGE}
+          alt={d.coverUrl ? `Imagem de ${d.name}` : "Empreendimento sem foto"}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+        <span className="absolute left-3 top-3 rounded-control bg-brand-secondary px-2 py-1 text-xs font-semibold text-white">
+          {KIND_LABEL[d.kind]}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <h3 className="text-lg font-semibold">
+          <Link href={`/lancamentos/${d.slug}`} className="after:absolute after:inset-0">
+            {d.name}
+          </Link>
+        </h3>
+        {(d.neighborhood || d.city) && (
+          <p className="text-sm text-ink-muted">{[d.neighborhood, d.city].filter(Boolean).join(", ")}</p>
+        )}
+        <div className="mt-auto flex flex-wrap justify-between gap-2 pt-3 text-sm">
+          {delivery && <span data-testid="delivery">Entrega prevista: {delivery}</span>}
+          <span className="text-ink-muted">
+            {d.unitCount} {d.unitCount === 1 ? "unidade disponível" : "unidades disponíveis"}
+          </span>
+        </div>
+      </div>
+    </article>
+  );
+}

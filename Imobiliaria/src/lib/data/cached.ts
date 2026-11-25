@@ -1,17 +1,41 @@
 /**
  * Versões cacheadas (Next Cache Components) das leituras públicas, para uso em páginas/layouts.
  * A camada em `properties.ts`/`agency.ts`/`developments.ts` fica pura para os testes.
- * Tags permitem revalidar sob demanda quando o admin editar (fase 2).
+ * As tags permitem invalidar sob demanda (POST /api/revalidate; painel admin na fase 2).
  */
 import { cacheLife, cacheTag } from "next/cache";
 import { getAgency } from "@/lib/data/agency";
+import { listCities, listFeatured } from "@/lib/data/properties";
+import { listDevelopments } from "@/lib/data/developments";
 
 export const CATALOG_TAG = "catalog";
 export const AGENCY_TAG = "agency";
+export const CACHE_TAGS = [AGENCY_TAG, CATALOG_TAG] as const;
 
 export async function getAgencyCached() {
   "use cache";
   cacheLife("minutes");
   cacheTag(AGENCY_TAG);
   return getAgency();
+}
+
+export async function listFeaturedCached(limit = 8) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return listFeatured(limit);
+}
+
+export async function listCitiesCached() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return listCities();
+}
+
+export async function listDevelopmentsCached() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return listDevelopments();
 }

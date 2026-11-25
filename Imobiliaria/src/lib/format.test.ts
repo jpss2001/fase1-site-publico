@@ -1,5 +1,12 @@
 import { expect, test } from "vitest";
-import { formatArea, formatBRL } from "./format";
+import { formatArea, formatBRL, formatMonthYear } from "./format";
+
+test("formatMonthYear: data ISO vira mês abreviado/ano, sem erro de fuso", () => {
+  expect(formatMonthYear("2028-06-30")).toBe("jun/2028");
+  expect(formatMonthYear("2027-12-01")).toBe("dez/2027");
+  expect(formatMonthYear(null)).toBeNull();
+  expect(formatMonthYear("lixo")).toBeNull();
+});
 
 const normalize = (s: string) => s.replace(/ | /g, " ");
 

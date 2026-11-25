@@ -3,6 +3,9 @@ import type { CSSProperties } from "react";
 import { Inter } from "next/font/google";
 import { getAgencyCached } from "@/lib/data/cached";
 import { brandCssVars } from "@/lib/theme";
+import { SiteHeader } from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import "./globals.css";
 
 const inter = Inter({
@@ -29,7 +32,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} h-full antialiased`}
       style={brandCssVars(agency) as CSSProperties}
     >
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        <SiteHeader agency={agency} />
+        <main className="flex-1">{children}</main>
+        <SiteFooter agency={agency} />
+        <WhatsAppButton
+          phone={agency.whatsapp}
+          message={`Olá! Vim pelo site da ${agency.name} e gostaria de mais informações.`}
+        />
+      </body>
     </html>
   );
 }
