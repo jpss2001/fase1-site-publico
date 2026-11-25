@@ -20,6 +20,16 @@ export const PROPERTY_TYPE_LABEL: Record<PropertyType, string> = {
   galpao: "Galpão",
 };
 
+export const PROPERTY_TYPE_PLURAL: Record<PropertyType, string> = {
+  apartamento: "Apartamentos",
+  casa: "Casas",
+  cobertura: "Coberturas",
+  terreno: "Terrenos",
+  sala_comercial: "Salas comerciais",
+  loja: "Lojas",
+  galpao: "Galpões",
+};
+
 export const PROPERTY_STATUS_LABEL: Record<PropertyStatus, string> = {
   pronto: "Pronto para morar",
   na_planta: "Na planta",

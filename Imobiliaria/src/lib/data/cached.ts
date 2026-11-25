@@ -5,7 +5,8 @@
  */
 import { cacheLife, cacheTag } from "next/cache";
 import { getAgency } from "@/lib/data/agency";
-import { listCities, listFeatured } from "@/lib/data/properties";
+import { listCities, listFeatured, searchProperties } from "@/lib/data/properties";
+import type { PropertyFilters } from "@/lib/search/filters";
 import { listDevelopments } from "@/lib/data/developments";
 
 export const CATALOG_TAG = "catalog";
@@ -24,6 +25,14 @@ export async function listFeaturedCached(limit = 8) {
   cacheLife("minutes");
   cacheTag(CATALOG_TAG);
   return listFeatured(limit);
+}
+
+/** Busca cacheada; os filtros (já validados) fazem parte da chave do cache. */
+export async function searchPropertiesCached(filters: PropertyFilters) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+  return searchProperties(filters);
 }
 
 export async function listCitiesCached() {
