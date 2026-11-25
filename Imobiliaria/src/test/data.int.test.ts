@@ -4,6 +4,7 @@ import { listCities, listFeatured, getPropertyBySlug, searchProperties } from "@
 import { getAgency } from "@/lib/data/agency";
 import { getDevelopmentBySlug, listDevelopments } from "@/lib/data/developments";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isPublishedSlug } from "@/lib/data/slugs";
 
 const admin = createAdminClient();
 let unpublishedSlug = "";
@@ -115,6 +116,19 @@ describe("getPropertyBySlug", () => {
 
   test("inexistente → null", async () => {
     expect(await getPropertyBySlug("nao-existe-xyz")).toBeNull();
+  });
+});
+
+describe("isPublishedSlug (usado pelo proxy para responder 404)", () => {
+  test("imóvel publicado → true; não publicado/inexistente → false", async () => {
+    expect(await isPublishedSlug("property", publishedSlug)).toBe(true);
+    expect(await isPublishedSlug("property", unpublishedSlug)).toBe(false);
+    expect(await isPublishedSlug("property", "nao-existe-xyz")).toBe(false);
+  });
+
+  test("empreendimento publicado → true; inexistente → false", async () => {
+    expect(await isPublishedSlug("development", "residencial-horizonte")).toBe(true);
+    expect(await isPublishedSlug("development", "nao-existe")).toBe(false);
   });
 });
 
